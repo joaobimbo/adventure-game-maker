@@ -1,0 +1,44 @@
+# Adventure Game Maker
+
+This repository creates independent Adventure Game Studio 3.6.2 projects
+for point-and-click adventures adapted from books.
+
+## Working in this repository
+
+- Maintain the project generator, the AGS starter under `starter/`, the
+  Codex role definitions, and reusable minigame implementations.
+- Keep each book's PDF, story decisions, dialogue, artwork, and room
+  scripts in that game's repository.
+- When I ask to start a title, create a sibling Git repository from
+  `starter/`. Record the maker commit used. If I supply a PDF, place it
+  under `source/` in the new project and exclude it from Git by default.
+- Give me the path to open in Codex. The first session in the new game
+  begins with a design conversation.
+- Publish a repository to GitHub only when I ask.
+
+## What every generated game inherits
+
+- A working AGS 3.6.2 project based on Tumbleweed, with a visible verb
+  panel. Every required action must be possible with a mouse on PC or
+  one finger on a touchscreen.
+- The director instructions from `starter/AGENTS.md` and four specialist
+  roles under `.codex/agents/`: puzzle designer, artist, AGS engineer,
+  and playtester.
+- Reusable minigame logic kept separate from each title's rules,
+  dialogue, and artwork.
+- Support multiple languages through AGS translations. Keep player-facing
+  text translatable, including dialogue, verbs, inventory names, menus,
+  hints, and minigame instructions.
+- Provide a language selector that works with one finger. Choose fonts
+  that cover the target languages and allow room for longer labels,
+  especially in the verb panel and dialogue choices.
+- Keep lettering on a separate layer when artwork contains readable text.
+  When text is part of a puzzle, check that the clue works in each language.
+  
+
+## Verifying changes
+
+After changing the generator or starter, generate a disposable project
+outside this repository. Check that it contains the AGS source and the
+director and specialist instructions. Build and launch it when AGS is
+available. Report which checks you completed.

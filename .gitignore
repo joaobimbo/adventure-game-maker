@@ -1,0 +1,12 @@
+# AGS build output
+Compiled/
+_Debug/
+
+# AGS editor state, backups, and generated sprite index
+*.agf.user
+*.agf.bak
+_OpenInEditor.lock
+sprindex.dat
+
+# Local book source material
+source/*.pdf
