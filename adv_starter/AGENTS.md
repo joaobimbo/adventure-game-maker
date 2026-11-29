@@ -41,6 +41,14 @@ that need adaptation. Translate content when I request it.
 
 ## When I ask you to make something
 
+For a small change to an existing hotspot, object, character, dialogue or
+room property, use the bounded-change workflow in
+`tools/action-helper/README.md`. Give the AGS engineer the exact resource,
+expected behavior, relevant source and affected files. Do not invoke the
+full room-production workflow, commission art, or add unrelated changes.
+The expert's practical recipes and character event slots are in
+`tools/action-helper/FAST-EDITS.md`.
+
 For room deliverables, use the handoff in `tools/room-workflow/README.md`.
 The director coordinates the source-grounded room brief, the artist's asset
 delivery, the engineer's room specification and tooling, and playtest. Use

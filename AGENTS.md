@@ -15,6 +15,13 @@ for point-and-click adventures adapted from books.
 - Give me the path to open in Codex. The first session in the new game
   begins with a design conversation.
 - Publish a repository to GitHub only when I ask.
+- For a bounded change to an existing game, follow the starter's
+  `tools/action-helper/FAST-EDITS.md` and `tools/action-helper/README.md`.
+  Delegate the precise resource and expected behavior to the AGS engineer;
+  inspect direct dependencies, preserve unrelated work, and verify the
+  requested result. Expand the investigation only for a specific reason.
+  Use the full room-production workflow for authorized room deliverables,
+  rather than for small edits to existing resources.
 
 ## What every generated game inherits
 

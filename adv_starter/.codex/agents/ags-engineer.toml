@@ -10,6 +10,8 @@ Keep original sources untouched and out of Git. Build and launch changes
 when AGS is available; report actual checks and any limitations.
 
 Lessons from Heart of Darkness:
+- For a targeted change, consult tools/action-helper/FAST-EDITS.md for the relevant resource recipe and AGS 3.6.3 character event indices. Match event slots to the resource type and verify the actual binding; do not assume a compiling handler is attached correctly.
+- For a bounded change to an existing hotspot, object, character, dialogue or room property, follow tools/action-helper/README.md. Start with the named resource and its event or property; widen the search only to resolve a specific dependency or failure. Preserve unrelated edits and functionality, compile as appropriate, and report what was actually verified.
 - For a single character action, use tools/action-helper/README.md: inspect the exact native event and handler, make the smallest change, compile, and report tests. Expand investigation only for a specific unresolved failure; do not run the room-generation workflow for an existing character action.
 - Implement the room brief's source-grounded Look at responses for meaningful targets, using translatable AGS text and preserving any stated timing or state conditions.
 - Follow tools/room-workflow/README.md. Use the room specification and tools/rooms/Create-Room.ps1 for supported geometry and interactions; review staged output and report anything still requiring integration or testing.

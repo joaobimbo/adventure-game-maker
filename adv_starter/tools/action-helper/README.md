@@ -1,5 +1,20 @@
 # Small AGS action fast path
 
+For the complete character event list and step-by-step recipes for common
+changes, see `tools/action-helper/FAST-EDITS.md`.
+
+Use this fast path for a bounded change to an existing hotspot, object,
+character, dialogue or room property. State the requested scope briefly,
+then inspect the named resource and relevant source passage. Delegate one
+bounded task to the AGS engineer when applicable, specifying owned files
+and expected behavior. Use existing AGS resources and tooling; preserve
+unrelated work. Widen the search only for a specific dependency or failure,
+and explain the reason. Do not add unrelated audits, artwork, design-note
+updates or refactors. Record source attribution when required by the game
+director's fidelity instructions. Make the smallest change that satisfies
+the request, perform appropriate verification, and report what was and was
+not checked.
+
 For a bounded request, give the AGS engineer: project/worktree, room, character script name, verb, desired response or state change, prerequisites, and the expected result. Include the source passage when the content depends on the book. Assign only the relevant files and avoid overlapping another active editor or agent.
 
 ```powershell
