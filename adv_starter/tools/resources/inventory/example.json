@@ -1,0 +1,11 @@
+{
+  "scriptName": "iExampleKey",
+  "displayName": "Key",
+  "description": "A small, worn brass key with a simple bow.",
+  "style": "Match the approved visual direction.",
+  "artWidth": 128,
+  "artHeight": 128,
+  "spriteId": 0,
+  "allowPlaceholder": true,
+  "startsWith": false
+}

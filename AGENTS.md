@@ -51,9 +51,18 @@ build a project index only when relationship lookup will help. Treat call
 links as heuristics, check source and native bindings, and do not treat an
 index, compile or static audit as proof of gameplay.
 
+For common AGS resource creation use the structured tools and contracts in
+`adv_starter/tools/resources/RESOURCE-TOOLING.md`. Reuse room, item, object,
+character and art helpers where they apply; preserve existing project data,
+leave unsupported scene logic explicit, and report actual verification.
+Use `adv_starter/tools/properties/` to discover and safely update supported
+resource properties instead of searching project internals for every edit;
+use the dedicated sprite and character-wiring helpers for imports and views.
+
 ## Verifying changes
 
 After changing the generator or starter, generate a disposable project
 outside this repository. Check that it contains the AGS source and the
 director and specialist instructions. Build and launch it when AGS is
 available. Report which checks you completed.
+

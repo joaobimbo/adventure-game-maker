@@ -1,0 +1,10 @@
+{
+  "kind": "room",
+  "name": "Example room",
+  "description": "A modest nineteenth-century examination room, with clear space around the table and door.",
+  "style": "Match the approved game direction and reference artwork.",
+  "width": 1280,
+  "height": 640,
+  "layout": "Leave the foreground walkable. Keep the doctor and moveable instruments separate.",
+  "source": "Replace with the source passage and any approved adaptation details."
+}

@@ -41,6 +41,13 @@ that need adaptation. Translate content when I request it.
 
 ## When I ask you to make something
 
+For authorized resource production, consult `tools/resources/RESOURCE-TOOLING.md`
+and use its applicable structured tools for rooms, characters, objects,
+inventory, dialogue and art handoffs. Scene-specific story and puzzle logic
+remains the engineer's responsibility; report manual and unverified steps.
+Use `tools/properties/` for property discovery and supported guarded edits,
+and the dedicated sprite import and character-wiring helpers where applicable.
+
 For a small change to an existing hotspot, object, character, dialogue or
 room property, use the bounded-change workflow in
 `tools/action-helper/README.md`. Give the AGS engineer the exact resource,

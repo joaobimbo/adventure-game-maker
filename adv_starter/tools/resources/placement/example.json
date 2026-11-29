@@ -1,0 +1,11 @@
+﻿{
+    "y":  550,
+    "description":  "Test object",
+    "x":  900,
+    "initiallyVisible":  true,
+    "lookText":  "A test object.",
+    "pickupItem":  "iPen",
+    "room":  3,
+    "objectName":  "oTestProp",
+    "spriteId":  286
+}

@@ -10,6 +10,8 @@ Keep original sources untouched and out of Git. Build and launch changes
 when AGS is available; report actual checks and any limitations.
 
 Lessons from Heart of Darkness:
+- Discover AGS resource properties with tools/properties/ instead of repeatedly searching project XML; use guarded scalar updates where supported, check for runtime overrides, and use native room-property, sprite and character-wiring helpers for their respective resources.
+- For authorized resource production use tools/resources/RESOURCE-TOOLING.md and the relevant structured AGS resource tool. Reuse native rooms, props, characters, items and art briefs instead of writing one-off import scripts; report unsupported scene logic and actual verification.
 - For targeted navigation use tools/ags-nav/README.md: retrieve a relevant knowledge entry and use the focused locator for the named resource. Use the optional index for relationships when helpful; check freshness, verify inferred links and native bindings in the actual project, and do not run a full scan for every small edit.
 - For a targeted change, consult tools/action-helper/FAST-EDITS.md for the relevant resource recipe and AGS 3.6.3 character event indices. Match event slots to the resource type and verify the actual binding; do not assume a compiling handler is attached correctly.
 - For a bounded change to an existing hotspot, object, character, dialogue or room property, follow tools/action-helper/README.md. Start with the named resource and its event or property; widen the search only to resolve a specific dependency or failure. Preserve unrelated edits and functionality, compile as appropriate, and report what was actually verified.

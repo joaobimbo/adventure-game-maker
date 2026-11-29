@@ -1,0 +1,5 @@
+{
+  "images": [
+    {"name": "example_idle", "file": "assets/example-idle.png", "width": 128, "height": 256, "requireTransparency": true}
+  ]
+}

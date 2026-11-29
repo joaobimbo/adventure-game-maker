@@ -1,0 +1,10 @@
+{
+  "character": "cExample",
+  "event": {"type": "AnyClick", "handler": "cExample_AnyClick"},
+  "animation": {
+    "viewName": "vExampleWalk",
+    "loops": [[1], [1], [1], [1]],
+    "delay": 0,
+    "assignNormalView": true
+  }
+}

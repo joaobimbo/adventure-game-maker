@@ -1,0 +1,14 @@
+{
+  "scriptName": "cExample",
+  "viewName": "vExample",
+  "displayName": "Example character",
+  "description": "a person matching the approved scene brief",
+  "style": "match the approved game artwork",
+  "artWidth": 128,
+  "artHeight": 256,
+  "spriteId": 0,
+  "allowPlaceholder": true,
+  "room": 1,
+  "x": 400,
+  "y": 500
+}

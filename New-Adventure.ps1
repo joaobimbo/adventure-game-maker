@@ -44,6 +44,13 @@ _Debug/
 *.agf.bak
 _OpenInEditor.lock
 sprindex.dat
+.inventory-backups/
+.character-backups/
+.room-object-backups/
+.room-property-backups/
+.ags-property-backups/
+.character-wiring-backups/
+.sprite-backups/
 /source/*
 !/source/README.md
 '@ | Set-Content -LiteralPath (Join-Path $destinationPath '.gitignore') -Encoding utf8
