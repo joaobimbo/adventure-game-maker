@@ -113,7 +113,9 @@ def render(data, output, template_dir, force=False):
     write_new(output, result, force)
 
 
-def plan(data, room_id=None):
+def plan(data, room_id=None, art_mode=None):
+    if art_mode not in ('generate', 'handoff'):
+        raise ValueError('Choose the user-approved asset mode: generate or handoff')
     by_id = validate(data)
     if not data.get('writing_language', '').strip() or not data.get('target_languages'):
         raise ValueError('Agree writing language and target languages before production planning')
@@ -162,7 +164,9 @@ def plan(data, room_id=None):
     for node in selected.values():
         if node.get('prompt', '').strip():
             tid = 'art-' + node['id']
-            add(tid, 'artist', 'Prepare approved artwork: ' + node['title'], [], ['assets/staging/' + node['id'] + '/'], [node['id']], ['Review approved prompt and references', 'Create requested assets in the owned staging folder', 'Record dimensions, masters, prompt, provenance and limitations'])
+            steps = ['Review approved prompt and references', 'Create requested assets in the owned staging folder', 'Record dimensions, masters, prompt, provenance and limitations'] if art_mode == 'generate' else ['Prepare an actionable prompt and asset specifications for the external artist', 'Give the prompt and delivery requirements to the user', 'Wait for returned assets and verify dimensions, provenance and approval']
+            add(tid, 'artist' if art_mode == 'generate' else 'director', ('Generate approved artwork: ' if art_mode == 'generate' else 'Prepare external artist handoff: ') + node['title'], [], ['assets/staging/' + node['id'] + '/'], [node['id']], steps)
+            tasks[-1]['artist_brief'] = {'asset': node['title'], 'kind': node['type'], 'prompt': node['prompt'], 'description': node.get('description', ''), 'source_reference': node.get('source', ''), 'existing_assets': node.get('assets', []), 'delivery_folder': 'assets/staging/' + node['id'] + '/', 'requirements': 'Keep readable text separate. Confirm dimensions, format, transparency, style references, animation layout and provenance before generating.'}
             all_art.append(tid)
     covered = set()
     def mark_tree(node):
@@ -204,7 +208,7 @@ def plan(data, room_id=None):
     for room in rooms:
         add('test-' + room['id'], 'playtester', 'Check room in an isolated test copy: ' + room['title'], ['build'], ['test reports/' + room['id'] + '.md'], [room['id']], ['Check progression, state and recovery', 'Check mouse, touch and translations when available', 'Report observed results and untested behavior'])
     canonical = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-    return {'version': 1, 'title': data['title'], 'scope': room_id or 'all rooms', 'storyboard_sha256': hashlib.sha256(canonical).hexdigest(),
+    return {'version': 1, 'title': data['title'], 'scope': room_id or 'all rooms', 'asset_mode': art_mode, 'storyboard_sha256': hashlib.sha256(canonical).hexdigest(),
             'approval': 'Only nodes explicitly marked approved and without unresolved questions are planned; review actual user approval before dispatch.',
             'coordination': 'Parallel tasks use distinct staging paths. AGS integrations are serialized because project resources are shared. Declare shared resource dependencies in the storyboard. A plan does not execute or publish work.',
             'masterplan': {'rooms': room_plans, 'shared_art_tasks': [task for task in all_art if not any(task in component.get('task_ids', []) for room in room_plans for component in room['components'])], 'build_task': 'build'}, 'tasks': tasks}
@@ -223,6 +227,7 @@ def main():
             p.add_argument('--template-dir', type=Path, default=Path(__file__).resolve().parent)
         if command == 'plan':
             p.add_argument('--room', help='plan only one approved room and its declared dependencies')
+            p.add_argument('--art-mode', required=True, choices=('generate', 'handoff'), help='generate here or prepare prompts for an external artist, as chosen by the user')
     args = parser.parse_args()
     try:
         data = json.loads(args.input.read_text(encoding='utf-8-sig'))
@@ -233,7 +238,7 @@ def main():
             render(data, args.output, args.template_dir, args.force)
             print(f'Wrote {args.output}. Draft content and approvals must be reviewed by the user.')
         else:
-            result = plan(data, args.room)
+            result = plan(data, args.room, args.art_mode)
             write_new(args.output, json.dumps(result, indent=2, ensure_ascii=False) + '\n', args.force)
             print(f"Wrote {args.output}: {len(result['tasks'])} tasks. No agents were dispatched.")
         return 0

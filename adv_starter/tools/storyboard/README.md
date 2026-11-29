@@ -18,8 +18,10 @@ Nodes can contain rooms, backgrounds, characters, hotspots, objects, inventory, 
 After the user explicitly approves the relevant content, scope and languages, and unresolved questions and dependencies are addressed:
 
 ```powershell
-python tools/storyboard/storyboard.py plan --input design/storyboard.json --output design/masterplan.json
-python tools/storyboard/storyboard.py plan --input design/storyboard.json --room room-id --output design/room-plan.json
+python tools/storyboard/storyboard.py plan --input design/storyboard.json --art-mode handoff --output design/masterplan.json
+python tools/storyboard/storyboard.py plan --input design/storyboard.json --room room-id --art-mode generate --output design/room-plan.json
 ```
+
+Ask the user which asset mode to use unless already decided: `generate` means create art using available authorized tools; `handoff` means prepare prompts for an external artist or agent. Each artwork task carries the storyboard prompt and context as an `artist_brief`. The director must complete any missing dimensions, format, visual references, animation layout and delivery requirements before presenting it for use. In handoff mode artwork-dependent integrations wait for returned assets, while independent approved work may proceed.
 
 The plan has a master plan, component tasks, subtasks, roles, dependencies and owned outputs. It does not dispatch agents, create art, alter AGS, or publish. The director checks that approvals reflect the user's actual decisions, delegates independent tasks in parallel when available, sequences shared AGS writes, integrates, builds and playtests. `--room` includes declared dependencies; the entire selected subtree and its dependencies must be approved and its review notes resolved. Structural validation cannot check source fidelity, ownership conflicts beyond its fixed template, artistic quality or gameplay. Update the storyboard with actual asset links and changed decisions during production.

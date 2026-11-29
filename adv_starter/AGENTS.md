@@ -70,6 +70,10 @@ that need adaptation. Translate content when I request it.
 
 ## When I ask you to make something
 
+Before asset production, ask whether to generate artwork with available tools
+or prepare prompts and specifications for another agent or artist. Respect an
+existing explicit choice, record it, and follow `docs/AGENT-WORKFLOW.md`.
+
 After I approve the relevant storyboard and production scope, generate the
 master plan and component tasks using the storyboard tool. Split tasks into
 clear deliverables with source references, dependencies, owned files, checks,

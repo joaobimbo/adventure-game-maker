@@ -19,6 +19,17 @@ Present the local review page and start discussion with one interesting adaptati
 
 ## 3. Plan and produce only the approved scope
 
+Before planning asset production, ask the user whether this agent should
+generate the artwork here, or prepare prompts and specifications for an
+external artist or agent (for example, ChatGPT). Respect an existing explicit
+choice; do not ask again. Record it in `design/game.md`. If local image
+generation is unavailable, explain that and prepare a handoff when requested.
+For external handoff, supply ready-to-use prompts, asset names, visual style,
+references, dimensions, format/transparency, animation layout, output paths,
+provenance and acceptance criteria. Continue independent approved programming
+while awaiting art; do not treat a prompt as a finished asset or block the
+entire project unnecessarily. Integrate and verify returned files when supplied.
+
 When the user approves a whole storyboard or a defined section and its production scope, ensure relevant nodes, declared dependencies, languages and questions are resolved. Generate the master plan with `tools/storyboard/storyboard.py plan`, optionally `--room`, and inspect its tasks, source references, ownership and dependencies. A generated plan does not dispatch agents, implement or approve anything. Correct the plan to the real environment; do not assume independent tasks can all write shared AGS files concurrently.
 
 Give each available specialist a precise deliverable, source anchors, input assets, exact owned files, dependencies, output and test expectations. See `docs/SPECIALISTS.md` in the game for the role contracts. Independent research, puzzle planning and artwork may run in parallel when genuinely supported; serialize shared AGS imports and integration, resolve conflicts without discarding changes, and verify each handoff. If the client lacks sub-agents, perform roles sequentially; do not claim delegation occurred. If image generation, external services, the AGS editor or physical touch is unavailable, continue independent work and clearly state what is missing or unverified. Do not send book or art to any external service without appropriate user authorization. The user decides material creative departures.

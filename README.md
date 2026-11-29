@@ -19,6 +19,11 @@ Make a source-grounded point-and-click adventure in AGS 3.6.3. This repository s
 
 ## Agents and capabilities
 
+Before asset production, the agent asks whether to generate art in its current
+environment or prepare prompts for another artist or agent, unless the user
+has already chosen. Prompt handoffs include specifications and references;
+they do not claim an image exists until it is supplied.
+
 Read `docs/AGENT-WORKFLOW.md` for the portable director workflow and `adv_starter/docs/SPECIALISTS.md` for role responsibilities. Codex may use `.codex/agents/`; other environments can delegate equivalent bounded tasks using the portable roles. If sub-agents are unavailable, one agent performs the roles sequentially with the same checks. If image generation or AGS is unavailable, prepare the exact brief or staged work, explain what is missing, and do not claim the artwork, compile or playtest occurred. Never use a hosted service or upload a book without the user's authorization and the environment's applicable rules.
 
 The local storyboard tools are a review and planning aid. They do not dispatch workers, generate artwork, implement scene logic or prove that a game is playable. Tools and instructions may require adaptation to another platform; the checked implementation targets Windows and AGS 3.6.3.

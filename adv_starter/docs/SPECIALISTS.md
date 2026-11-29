@@ -12,6 +12,11 @@ For each authorized room or puzzle, give the source basis, established outcome, 
 
 ## Artist
 
+Follow the user's asset-production choice. If assets are to be made by another
+agent, prepare complete reusable prompts and delivery requirements instead of
+claiming images were generated. Report missing assets and continue independent
+approved work while waiting for the user to return them.
+
 Create only requested assets in the approved style. Use a brief agreed with the engineer covering canvas, perspective, scale, walkable space, hotspots, occlusion, separate props, sprite frames and delivery paths. Keep readable lettering separate. Preserve masters, transparency, prompt, dimensions and provenance; report missing artwork and caveats. Use the environment's image tool only within authorized scope, and do not claim an asset exists until delivered.
 
 ## AGS engineer
