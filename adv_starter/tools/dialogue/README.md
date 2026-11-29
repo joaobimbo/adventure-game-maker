@@ -1,0 +1,7 @@
+# Structured dialogue prototype
+
+`python tools/dialogue/dialogue.py spec.json --out generated/example` creates an AGS native-dialog XML fragment and an AGS script controller without overwriting a previous output directory. The example is illustrative only, not approved game dialogue.
+
+Each option has text, a sequence of character `Say` lines and `next` equal to `retry` or `end`. Identifiers are AGS names already present in the project. A retry reopens the same choices; an end returns to the caller. All options are always visible. At least one must end. Spec validation checks structural errors, not whether speakers exist, source fidelity, translation, accessibility or meaningful branching.
+
+Integration is manual: back up the project; assign an unused dialog ID and add the topic in the AGS editor or carefully integrate the XML fragment in the appropriate project dialog folder; paste the controller into a suitable script and invoke its function from the scene. `DisplayOptions(eSayNever)` does not run the topic's script; the controller handles responses. Update AGS translation sources after integration. The native dialog renderer must handle tapping without hover and provide accessible layout. Compile and test each result, including every choice, retries, save/load and translations. This tool does not import into an AGS project or verify generated script against a specific AGS installation; complex conditions, inventory actions and multi-topic flows are outside this prototype.

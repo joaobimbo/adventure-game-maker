@@ -1,0 +1,6 @@
+{
+  "number": 4,
+  "description": "Doctor examination room",
+  "background": "doctor-background.png",
+  "walkable": {"x1": 0, "y1": 355, "x2": 1279, "y2": 639}
+}

@@ -1,0 +1,8 @@
+{
+  "name": "dExample",
+  "function": "RunExampleConversation",
+  "options": [
+    {"text": "What happened next?", "next": "end", "lines": [{"speaker": "cMarlow", "text": "I went to see the doctor."}]},
+    {"text": "Was that before the appointment?", "next": "retry", "lines": [{"speaker": "cMarlow", "text": "No, after it."}]}
+  ]
+}

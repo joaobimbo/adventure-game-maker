@@ -1,0 +1,9 @@
+{
+  "name": "The doctor",
+  "description": "An old Company doctor, in sober late nineteenth-century clothing, holding measuring calipers",
+  "style": "Match the approved game art direction",
+  "frameWidth": 128,
+  "frameHeight": 256,
+  "framesPerDirection": 4,
+  "directions": ["down", "left", "right", "up"]
+}
