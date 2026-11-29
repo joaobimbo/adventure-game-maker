@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adventure storyboard</title>
+  <style>__INLINE_CSS__</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>Adventure maker <span class="brand-sub">/ Storyboard</span></span></div>
+    <div class="header-actions"><label class="button button-quiet" for="import-file">Open review</label><input id="import-file" class="visually-hidden" type="file" accept=".json,application/json"><button id="export" class="button button-dark" type="button">Save review</button></div>
+  </header>
+  <main class="workspace">
+    <section class="introduction" aria-labelledby="story-title">
+      <p class="eyebrow">YOUR GAME, BEFORE PRODUCTION</p>
+      <h1 id="story-title">Adventure storyboard</h1>
+      <p class="lede">Explore the story, leave notes and agree on the details. Nothing goes into production until you decide.</p>
+      <div class="project-meta" id="project-meta"></div>
+    </section>
+    <div class="layout">
+      <nav class="sidebar card" aria-label="Storyboard tree">
+        <div class="sidebar-head"><div><p class="eyebrow">EXPLORE</p><h2>Story outline</h2></div><span id="count" class="count"></span></div>
+        <label class="search-label" for="search">Find a room or detail</label>
+        <input id="search" type="search" placeholder="Search the storyboard" autocomplete="off">
+        <div id="tree" class="tree"></div>
+        <p id="empty-tree" class="muted" hidden>No matching entries. Try another search.</p>
+      </nav>
+      <section class="details card" aria-label="Selected storyboard detail">
+        <div id="empty-detail" class="empty-detail"><div class="empty-icon" aria-hidden="true">✧</div><h2>Start anywhere</h2><p>Choose a room, character, object or interaction from the outline to see its details.</p></div>
+        <article id="detail" hidden>
+          <div class="detail-top"><p id="detail-path" class="eyebrow"></p><span id="detail-kind" class="kind"></span></div>
+          <h2 id="detail-title"></h2>
+          <div class="status-row"><label for="status">Review status</label><select id="status"><option value="proposed">Proposed</option><option value="approved">Approved</option><option value="open">Open question</option></select><span id="status-help" class="muted">Only you mark a detail approved.</span></div>
+          <div id="detail-content"></div>
+          <section class="review-section"><div class="section-heading"><div><p class="eyebrow">YOUR FEEDBACK</p><h3>Notes and changes</h3></div><span class="private-label">For the maker</span></div><label for="notes" class="muted">What would you like to discuss or change?</label><textarea id="notes" rows="5" placeholder="Add a suggestion, question, or correction…"></textarea><p class="hint">Notes are saved when you select <strong>Save review</strong>. Share the downloaded file with your game maker.</p></section>
+        </article>
+      </section>
+    </div>
+  </main>
+  <footer>Storyboard review · The book and your decisions remain the source of truth.</footer>
+  <p id="announcement" class="visually-hidden" aria-live="polite"></p>
+  <script type="application/json" id="storyboard-data">__STORYBOARD_JSON__</script>
+  <script>__INLINE_JS__</script>
+</body>
+</html>

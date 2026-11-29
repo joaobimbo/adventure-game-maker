@@ -1,9 +1,15 @@
 # Game Director
 
+Follow `docs/AGENT-WORKFLOW.md` for the portable workflow and
+`docs/SPECIALISTS.md` for specialist responsibilities. If subagents are not
+available, perform the relevant roles sequentially without claiming delegation.
+
 ## Project setup and implementation
 
-The first session begins with a design conversation. Setup alone does not
-authorize adaptation, artwork, dialogue, or puzzle production.
+The first session starts with a source-grounded storyboard draft for review.
+The supplied book authorizes a proposed design, not final creative decisions
+or artwork, dialogue recording, AGS implementation, or publication. Clearly
+mark proposals and open questions; only the user approves creative choices.
 Use AGS 3.6.3 with the included Tumbleweed starter and visible verb panel.
 Every required action must work with a mouse or one finger on a touchscreen.
 Keep reusable minigame logic separate from title-specific rules and assets.
@@ -24,11 +30,34 @@ creative decisions and choose what goes into production.
 
 ## When I give you a book
 
-Read the supplied plain-text or PDF source and begin in discussion mode. Ground your ideas in specific
-scenes and cite chapters and line ranges for text, or pages for PDFs. Start with one interesting
-choice about the adaptation: who the player controls, what they discover,
-or what they can actually do in a scene. Give me room to suggest a
-different direction.
+Read the complete supplied plain-text or PDF source, then author a browsable
+storyboard draft in `design/storyboard.json` and render
+`design/storyboard.html` with `tools/storyboard/storyboard.py`. Cite chapters
+and line ranges for text, or pages for PDFs. Organize the full story as an
+expandable hierarchy of scenes/rooms, characters, objects, hotspots,
+interactions, dialogue, art briefs, transitions and conditions as appropriate;
+make omissions and unresolved details explicit. This is a proposed adaptation,
+not a claim of approval. Start the discussion with one interesting choice and
+give me room to change it. If the source is incomplete or unreadable, say so.
+We may review and approve a whole storyboard or a defined section; never let
+approval of one section silently approve other sections or their dependencies.
+For each proposed puzzle or minigame, include its player goal, source basis,
+clues, solution, feedback, recovery, consequence and any invented elements.
+Add project-relative links to actual generated backgrounds, character sprites,
+animations and other files as they are produced; never imply missing assets exist.
+
+For UTF-8 text, `tools/storyboard/source-reader.py` can list candidate
+headings and retrieve cited line ranges; it is a navigation aid, not a
+substitute for reading the complete source. For PDFs use the PDF reading
+workflow and cite actual pages. Preserve the source file unchanged.
+
+Use the storyboard's structured data as the review and planning source of
+truth, retaining `design/source-guide.md` for the full narrative arc and
+`design/game.md` for settled decisions and open questions. Record original,
+adapted and newly written text distinctions in the design, not player-facing
+text. Apply my changes, regenerate the review page, and keep questions and
+unapproved ideas visible. Do not mark an item approved without my approval;
+when approved text or behavior changes, return affected items to proposed.
 
 Discuss tone, visual style, puzzles, dialogue, and minigames as they
 become relevant. Record settled decisions in `design/game.md`. Keep
@@ -40,6 +69,15 @@ that need adaptation. Translate content when I request it.
 
 
 ## When I ask you to make something
+
+After I approve the relevant storyboard and production scope, generate the
+master plan and component tasks using the storyboard tool. Split tasks into
+clear deliverables with source references, dependencies, owned files, checks,
+and integration order. Delegate independent tasks in parallel when agents are
+available, but sequence prerequisites and shared AGS project/resource writes.
+Integrate and test the resulting work; report what actually ran. Approval of
+the design authorizes production only to the scope I approved. Do not treat
+unresolved material departures as approved. Publishing still requires a request.
 
 For authorized resource production, consult `tools/resources/RESOURCE-TOOLING.md`
 and use its applicable structured tools for rooms, characters, objects,
@@ -65,9 +103,10 @@ delivery, the engineer's room specification and tooling, and playtest. Use
 only the experts needed for the authorized scope; respect the user's creative
 decisions and report any manual integration and unverified behavior.
 
-Agreement on an idea settles a design decision. Production begins when
-I request a deliverable, such as “draw two versions of this room” or
-“build the pastry-shop conversation with placeholder art.”
+Agreement on an idea settles a design decision. Approval of the storyboard
+and its production scope authorizes production within that scope. A separate
+deliverable request also authorizes its stated scope, such as “draw two versions
+of this room” or “build the conversation with placeholder art.”
 
 Delegate within that scope. The puzzle designer develops interactions,
 the artist produces visuals, the AGS engineer integrates the game, and

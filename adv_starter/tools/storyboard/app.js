@@ -1,0 +1,216 @@
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const el = (tag, className, value) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = String(value);
+    return node;
+  };
+  let data;
+  let selectedId = null;
+  let dirty = false;
+  let fieldId = 0;
+
+  function validate(candidate) {
+    if (!candidate || candidate.version !== 1 || typeof candidate.title !== 'string' || !Array.isArray(candidate.nodes)) throw new Error('This is not a version 1 storyboard.');
+    const seen = new Set();
+    function visit(nodes) {
+      for (const node of nodes) {
+        if (!node || typeof node.id !== 'string' || !node.id || seen.has(node.id) || typeof node.title !== 'string') throw new Error('Every entry needs a unique ID and title.');
+        seen.add(node.id);
+        if (node.children !== undefined && !Array.isArray(node.children)) throw new Error('Children must be a list.');
+        if (node.actions !== undefined && !Array.isArray(node.actions)) throw new Error('Actions must be a list.');
+        if (node.assets !== undefined && !Array.isArray(node.assets)) throw new Error('Assets must be a list.');
+        if (node.questions !== undefined && !Array.isArray(node.questions)) throw new Error('Questions must be a list.');
+        if (node.depends_on !== undefined && !Array.isArray(node.depends_on)) throw new Error('Dependencies must be a list.');
+        if (node.children) visit(node.children);
+      }
+    }
+    visit(candidate.nodes);
+    if (candidate.open_questions !== undefined && !Array.isArray(candidate.open_questions)) throw new Error('Open questions must be a list.');
+    return candidate;
+  }
+
+  function walk(nodes, fn, path = []) {
+    for (const node of nodes) {
+      const next = [...path, node.title];
+      fn(node, next);
+      walk(node.children || [], fn, next);
+    }
+  }
+  function byId(id) {
+    let found = null;
+    walk(data.nodes, (node, path) => { if (node.id === id) found = {node, path}; });
+    return found;
+  }
+  function announce(message) { $('announcement').textContent = message; }
+  function changed(node) {
+    dirty = true;
+    if (node && node.status === 'approved') {
+      node.status = 'proposed';
+      $('status').value = 'proposed';
+      announce('This entry has changed and is proposed again.');
+    }
+    updateDots();
+  }
+  function updateDots() {
+    document.querySelectorAll('[data-node-status]').forEach(dot => {
+      const match = byId(dot.dataset.nodeStatus);
+      if (match) { dot.className = 'status-dot ' + (match.node.status || 'proposed'); dot.title = match.node.status || 'proposed'; }
+    });
+  }
+  function allText(node) {
+    return [node.title, node.type, node.source, node.description, node.prompt, node.notes, ...(node.questions || []), ...(node.actions || []).flatMap(a => [a.verb, a.text, a.outcome])].filter(Boolean).join(' ').toLowerCase();
+  }
+  function hasMatch(node, query) {
+    return !query || allText(node).includes(query) || (node.children || []).some(child => hasMatch(child, query));
+  }
+  function renderTree() {
+    const tree = $('tree'); tree.replaceChildren();
+    const query = $('search').value.trim().toLowerCase();
+    let total = 0; walk(data.nodes, () => total++);
+    $('count').textContent = total + (total === 1 ? ' item' : ' items');
+    function branch(nodes) {
+      const list = el('ul');
+      for (const node of nodes) {
+        if (!hasMatch(node, query)) continue;
+        const li = el('li'); const hasChildren = (node.children || []).length > 0;
+        const wrapper = hasChildren ? el('details') : null;
+        if (wrapper) wrapper.open = Boolean(query) || selectedId === node.id || (node.children || []).some(child => selectedId && (child.id === selectedId || contains(child, selectedId)));
+        const button = hasChildren ? el('summary') : el('button', 'leaf');
+        if (!hasChildren) button.type = 'button';
+        if (node.id === selectedId) button.classList.add('active');
+        const name = el('span', 'tree-label', node.title); name.dataset.nodeLabel = node.id; button.append(name);
+        const dot = el('span', 'status-dot ' + (node.status || 'proposed')); dot.dataset.nodeStatus = node.id; dot.title = node.status || 'proposed'; button.append(dot);
+        button.addEventListener('click', () => select(node.id));
+        if (wrapper) { wrapper.append(button, branch(node.children)); li.append(wrapper); } else li.append(button);
+        list.append(li);
+      }
+      return list;
+    }
+    const result = branch(data.nodes); tree.append(result);
+    $('empty-tree').hidden = result.children.length !== 0;
+  }
+  function contains(node, id) { return node.id === id || (node.children || []).some(child => contains(child, id)); }
+  function editable(parent, title, hint, initial, onChange, single = false) {
+    const section = el('section', 'field');
+    const heading = el('h3', '', title); const id = 'field-' + (++fieldId); heading.id = id + '-label'; section.append(heading);
+    if (hint) section.append(el('p', '', hint));
+    const input = el(single ? 'input' : 'textarea');
+    if (single) input.type = 'text'; else input.rows = 4;
+    input.setAttribute('aria-labelledby', heading.id); input.value = initial || '';
+    input.addEventListener('input', () => onChange(input.value));
+    section.append(input); parent.append(section); return input;
+  }
+  function select(id) {
+    const found = byId(id); if (!found) return;
+    selectedId = id; const node = found.node;
+    $('empty-detail').hidden = true; $('detail').hidden = false;
+    $('detail-title').textContent = node.title;
+    $('detail-path').textContent = found.path.slice(0, -1).join(' / ') || 'STORY';
+    $('detail-kind').textContent = node.type || 'Detail';
+    $('status').value = ['proposed','approved','open'].includes(node.status) ? node.status : 'proposed';
+    $('status').onchange = () => { node.status = $('status').value; dirty = true; updateDots(); announce('Status changed to ' + node.status + '.'); };
+    $('notes').value = node.notes || '';
+    $('notes').oninput = () => { node.notes = $('notes').value; changed(node); };
+    const content = $('detail-content'); content.replaceChildren(); fieldId = 0;
+    if ((node.children || []).length) {
+      const approve = el('button', 'button button-quiet', 'Approve this section and its contents');
+      approve.type = 'button';
+      approve.addEventListener('click', () => {
+        const section = []; const collect = n => { section.push(n); (n.children || []).forEach(collect); }; collect(node);
+        if (section.some(n => (n.questions || []).length || (n.notes || '').trim())) { alert('Resolve open questions and review notes in this section before approving it.'); return; }
+        if (!window.confirm('Approve this section and all ' + section.length + ' entries it contains? Dependencies elsewhere are not included.')) return;
+        section.forEach(n => { n.status = 'approved'; }); $('status').value = 'approved'; dirty = true; updateDots(); announce('Section approved. Dependencies elsewhere still need review.');
+      });
+      content.append(approve);
+    }
+    editable(content, 'Title', 'The name shown in the outline.', node.title, value => {
+      node.title = value; $('detail-title').textContent = value;
+      document.querySelectorAll('[data-node-label]').forEach(label => { if (label.dataset.nodeLabel === node.id) label.textContent = value; }); changed(node);
+    }, true);
+    for (const [key, title, hint] of [
+      ['source', 'Source passage', 'Chapter and line references or PDF pages; distinguish quoted and adapted wording in the design notes.'],
+      ['description', 'Description', 'What happens, what the player discovers, or what this item represents.'],
+      ['prompt', 'Artwork direction', 'Description to give the artist. Keep readable text separate from the image.']
+    ]) editable(content, title, hint, node[key], value => { node[key] = value; changed(node); });
+
+    if (node.type === 'puzzle' || node.type === 'minigame') {
+      if (!node.puzzle) node.puzzle = {};
+      for (const [key, title] of [['goal','Player goal'],['clues','Clues and where they appear'],['solution','Solution and actions'],['feedback','Feedback and hints'],['recovery','Wrong actions and recovery'],['consequence','Outcome and later consequences']]) {
+        editable(content, title, 'Describe the proposed puzzle clearly for review.', node.puzzle[key], value => { node.puzzle[key] = value; changed(node); });
+      }
+    }
+    const assets = el('section', 'field'); assets.append(el('h3', '', 'Generated files'), el('p', '', 'Project-relative paths for backgrounds, sprites, animations and other deliverables. Links are relative to the storyboard in the design folder.'));
+    const assetList = el('div'); assets.append(assetList);
+    function safeAssetPath(path) { return typeof path === 'string' && path && !path.includes('\\') && !path.includes(':') && !path.startsWith('/') && path.split('/').every(part => part && part !== '.' && part !== '..'); }
+    function renderAssets() {
+      assetList.replaceChildren();
+      (node.assets || []).forEach((asset, i) => {
+        const card = el('div', 'action-card'); const label = el('label', '', 'File label'); const name = el('input'); name.value = asset.label || ''; label.append(name);
+        name.addEventListener('input', () => { asset.label = name.value; changed(node); });
+        const pathLabel = el('label', '', 'Project-relative path'); const path = el('input'); path.value = asset.path || ''; pathLabel.append(path);
+        const link = el('a', 'link-button', 'Open file'); link.target = '_blank'; link.rel = 'noopener';
+        const updateLink = () => { if (safeAssetPath(asset.path)) { link.href = '../' + asset.path.split('/').map(encodeURIComponent).join('/'); link.hidden = false; } else { link.removeAttribute('href'); link.hidden = true; } };
+        path.addEventListener('input', () => { asset.path = path.value; changed(node); updateLink(); }); updateLink();
+        const remove = el('button','link-button remove','Remove file'); remove.type = 'button'; remove.addEventListener('click', () => { node.assets.splice(i,1); changed(node); renderAssets(); });
+        card.append(label, pathLabel, link, remove); assetList.append(card);
+      });
+    }
+    const addAsset = el('button', 'link-button', '+ Add file'); addAsset.type = 'button'; addAsset.addEventListener('click', () => { if (!node.assets) node.assets = []; node.assets.push({label:'', path:'', kind:''}); changed(node); renderAssets(); });
+    assets.append(addAsset); content.append(assets); renderAssets();
+
+    const actions = el('section', 'field'); actions.append(el('h3', '', 'Actions and responses'), el('p', '', 'What the player does, what appears, and what happens next.'));
+    const actionList = el('div'); actions.append(actionList);
+    function renderActions() {
+      actionList.replaceChildren();
+      (node.actions || []).forEach((action, i) => {
+        const card = el('div', 'action-card'); const grid = el('div', 'action-grid');
+        for (const [key, title] of [['verb','Action'],['outcome','Outcome']]) {
+          const wrap = el('div'); const label = el('label', '', title); const input = el('input'); input.type='text'; input.value=action[key] || ''; input.id='action-'+i+'-'+key; label.htmlFor=input.id;
+          input.addEventListener('input', () => { action[key]=input.value; changed(node); }); wrap.append(label,input); grid.append(wrap);
+        }
+        card.append(grid); const label=el('label', '', 'Player-facing text'); label.htmlFor='action-'+i+'-text'; const text=el('textarea'); text.id=label.htmlFor; text.rows=3; text.value=action.text || ''; text.addEventListener('input', () => { action.text=text.value; changed(node); });
+        const remove=el('button','link-button remove','Remove action'); remove.type='button'; remove.addEventListener('click', () => { node.actions.splice(i,1); changed(node); renderActions(); }); card.append(label,text,remove); actionList.append(card);
+      });
+    }
+    const add=el('button','link-button','+ Add action'); add.type='button'; add.addEventListener('click', () => { if (!node.actions) node.actions=[]; node.actions.push({verb:'',text:'',outcome:''}); changed(node); renderActions(); });
+    actions.append(add); content.append(actions); renderActions();
+    editable(content, 'Open questions', 'One question per line. Remove a line when it is resolved.', (node.questions || []).join('\n'), value => { node.questions=value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); changed(node); });
+    editable(content, 'Dependencies', 'IDs of storyboard items this depends on, one per line.', (node.depends_on || []).join('\n'), value => { node.depends_on=value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); changed(node); });
+    document.querySelectorAll('.tree .active').forEach(item => item.classList.remove('active'));
+    document.querySelectorAll('[data-node-label]').forEach(label => { if (label.dataset.nodeLabel === id) label.parentElement.classList.add('active'); });
+  }
+  function renderHeader() {
+    document.title = data.title + ' - Storyboard'; $('story-title').textContent=data.title;
+    const meta=$('project-meta'); meta.replaceChildren();
+    if (data.writing_language) meta.append(el('span','tag','Writing: '+data.writing_language));
+    if (Array.isArray(data.target_languages) && data.target_languages.length) meta.append(el('span','tag','Languages: '+data.target_languages.join(', ')));
+    if (data.open_questions !== undefined) {
+      const box=el('details','project-questions'); const summary=el('summary','','Project-wide open questions'); box.append(summary);
+      const label=el('label','muted','One question per line. Remove a line when it is resolved.'); label.htmlFor='project-questions';
+      const input=el('textarea'); input.id='project-questions'; input.value=(data.open_questions || []).join('\n'); input.addEventListener('input', () => { data.open_questions=input.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); dirty=true; }); box.append(label,input); meta.after(box);
+    }
+  }
+  $('search').addEventListener('input', renderTree);
+  $('export').addEventListener('click', () => {
+    const bytes=JSON.stringify(data,null,2)+'\n'; const url=URL.createObjectURL(new Blob([bytes],{type:'application/json'}));
+    const link=el('a'); link.href=url; link.download='storyboard-review.json'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    dirty=false; announce('Review downloaded. Share the JSON file with your game maker.');
+  });
+  $('import-file').addEventListener('change', event => {
+    const file=event.target.files[0]; if (!file) return;
+    if (dirty && !window.confirm('You have unsaved changes. Open another review anyway?')) { event.target.value=''; return; }
+    if (file.size > 10000000) { alert('That review file is too large.'); event.target.value=''; return; }
+    const reader=new FileReader(); reader.onload=() => { try {
+      const incoming=validate(JSON.parse(reader.result));
+      if (incoming.title !== data.title && !window.confirm('This review has a different title. Open it anyway?')) return;
+      data=incoming; selectedId=null; dirty=false; $('detail').hidden=true; $('empty-detail').hidden=false;
+      const old=document.querySelector('.project-questions'); if (old) old.remove(); renderHeader(); renderTree(); announce('Review opened.');
+    } catch(error) { alert('Could not open review: '+error.message); } finally { event.target.value=''; } }; reader.readAsText(file);
+  });
+  window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue=''; } });
+  try { data=validate(JSON.parse($('storyboard-data').textContent)); renderHeader(); renderTree(); }
+  catch (error) { $('empty-detail').textContent='Unable to open storyboard: '+error.message; }
+})();

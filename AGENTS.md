@@ -1,5 +1,10 @@
 # Adventure Game Maker
 
+For a platform-independent startup and handoff, follow
+`docs/AGENT-WORKFLOW.md`; portable specialist contracts are in
+`adv_starter/docs/SPECIALISTS.md`. Clients without subagents perform the
+needed roles sequentially, reporting actual work and checks.
+
 This repository creates independent Adventure Game Studio 3.6.3 projects
 for point-and-click adventures adapted from books.
 
@@ -12,9 +17,16 @@ for point-and-click adventures adapted from books.
 - When I ask to start a title, create a sibling Git repository from
   `adv_starter/`. Record the maker commit used. If I supply a .txt or .pdf source, place it
   under `source/` in the new project and exclude it from Git by default.
-- Give me the path to open in Codex. The first session in the new game
-  begins with a design conversation.
+- Give me the path to open in Codex. The first session reads the complete
+  source and prepares a source-grounded storyboard draft as the review entry
+  point, using `tools/storyboard/` and the generated game's director rules.
+  A generator cannot infer the story merely by copying the source; the agent
+  must read it and author the draft. Present proposals, not assumed approvals.
 - Publish a repository to GitHub only when I ask.
+- After I approve the storyboard and requested production scope, generate a
+  master plan with component tasks, owned files, dependencies and checks.
+  Delegate independent work in parallel when available; sequence shared-file
+  integration and prerequisites. Do not treat a plan as evidence of execution.
 - For a bounded change to an existing game, follow the starter's
   `tools/action-helper/FAST-EDITS.md` and `tools/action-helper/README.md`.
   Delegate the precise resource and expected behavior to the AGS engineer;
@@ -28,9 +40,9 @@ for point-and-click adventures adapted from books.
 - A working AGS 3.6.3 project based on Tumbleweed, with a visible verb
   panel. Every required action must be possible with a mouse on PC or
   one finger on a touchscreen.
-- The director instructions from `adv_starter/AGENTS.md` and four specialist
-  roles under `.codex/agents/`: puzzle designer, artist, AGS engineer,
-  and playtester.
+- The director instructions from `adv_starter/AGENTS.md` and five specialist
+  roles under `.codex/agents/`: story expert, puzzle designer, artist, AGS
+  engineer, and playtester.
 - Reusable minigame logic kept separate from each title's rules,
   dialogue, and artwork.
 - Support multiple languages through AGS translations. Keep player-facing

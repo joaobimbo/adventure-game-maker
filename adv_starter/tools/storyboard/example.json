@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": "Example adventure (illustration only)",
+  "writing_language": "English",
+  "target_languages": ["English"],
+  "open_questions": ["Which visual style should the game use?"],
+  "nodes": [
+    {
+      "id": "opening-room", "type": "room", "title": "Opening room", "status": "proposed",
+      "source": "Example only: replace with the book's chapter and line range or PDF pages.",
+      "description": "A proposed starting location, its narrative role, entry and exit.",
+      "children": [
+        {"id": "room-background", "type": "background", "title": "Background", "status": "proposed", "description": "The setting and its important visual features.", "prompt": "Describe the approved art direction and layout.", "assets": [{"label":"Background (example path)","path":"assets/opening/background.png","kind":"background"}]},
+        {"id": "room-character", "type": "character", "title": "A character", "status": "proposed", "description": "Their role and what they know at this point.", "prompt": "Describe their appearance and animation requirements.", "actions": [{"verb":"Look at", "text":"Proposed description.", "outcome":"The player learns about the character."}, {"verb":"Talk to", "text":"Proposed exchange.", "outcome":"Conversation begins."}], "assets": [{"label":"Walk animation (example path)","path":"assets/characters/walk-sheet.png","kind":"animation"}]},
+        {"id": "room-puzzle", "type": "puzzle", "title": "An example puzzle", "status": "proposed", "source": "Example only; identify the actual passage and what is invented.", "description": "An illustrative puzzle, not a proposed adaptation.", "puzzle": {"goal":"Understand the locked cabinet.","clues":"A mark on the cabinet and a note.","solution":"Inspect the clues and open the cabinet.","feedback":"Responses explain what each action achieves.","recovery":"Wrong actions do not lose required items.","consequence":"The story continues with the established outcome."}, "questions": ["Does this puzzle fit the character's motives?"]}
+      ]
+    }
+  ]
+}

@@ -22,7 +22,8 @@ $dirty = [bool](& git -C $maker status --porcelain)
 $starter = Join-Path $maker 'adv_starter'
 $required = @('Game.agf', 'acsprset.spr', 'room1.crm', 'verbgui.asc', 'AGENTS.md',
     '.codex/agents/puzzle-designer.toml', '.codex/agents/artist.toml',
-    '.codex/agents/ags-engineer.toml', '.codex/agents/playtester.toml')
+    '.codex/agents/ags-engineer.toml', '.codex/agents/playtester.toml', '.codex/agents/story-expert.toml',
+    'tools/storyboard/storyboard.py')
 foreach ($file in $required) {
     if (-not (Test-Path -LiteralPath (Join-Path $starter $file))) { throw "Missing starter file: $file" }
 }
@@ -57,7 +58,7 @@ sprindex.dat
 New-Item -ItemType Directory -Path (Join-Path $destinationPath 'source') | Out-Null
 $sourceRelative = "source/$Name$extension"
 Copy-Item -LiteralPath $sourcePath -Destination (Join-Path $destinationPath $sourceRelative)
-"# Source`n`nThe original book is stored locally as $Name$extension and excluded from Git.`nPreserve its bytes; keep adaptation notes separately. Begin with a design conversation." |
+"# Source`n`nThe original book is stored locally as $Name$extension and excluded from Git.`nPreserve its bytes. After cloning, restore the same original at the path in maker-origin.json and verify its SHA-256 before source-dependent work. If it is missing or mismatched, obtain the same edition from the user. Read the complete source before drafting the review storyboard; see AGENTS.md and tools/storyboard/." |
     Set-Content -LiteralPath (Join-Path $destinationPath 'source/README.md') -Encoding utf8
 [ordered]@{
     name = $Name
@@ -74,4 +75,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Git initialization failed.' }
 if ($LASTEXITCODE -ne 0) { throw 'Git staging failed.' }
 & git -C $destinationPath commit -m "Initialize $Name from adventure-game-maker"
 if ($LASTEXITCODE -ne 0) { throw 'Initial commit failed; project files are preserved.' }
-Write-Output "Open in Codex: $destinationPath"
+Write-Output "Open the game directory in your coding agent: $destinationPath"
+Write-Output 'Next: read the complete source and author a proposed design/storyboard.json; use tools/storyboard/storyboard.py to validate and render the review page. Setup has not generated the story or approved production.'
