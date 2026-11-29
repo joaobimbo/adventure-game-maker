@@ -24,6 +24,8 @@ def validate(data):
         raise ValueError('title is required')
     if not isinstance(data.get('writing_language', ''), str):
         raise ValueError('writing_language must be text')
+    if data.get('asset_mode', 'undecided') not in ('generate', 'handoff', 'undecided'):
+        raise ValueError('asset_mode must be generate, handoff or undecided')
     strings(data.get('target_languages', []), 'target_languages')
     strings(data.get('open_questions', []), 'open_questions')
     nodes = data.get('nodes')

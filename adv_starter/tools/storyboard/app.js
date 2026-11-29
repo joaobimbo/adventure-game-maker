@@ -29,6 +29,9 @@
     }
     visit(candidate.nodes);
     if (candidate.open_questions !== undefined && !Array.isArray(candidate.open_questions)) throw new Error('Open questions must be a list.');
+    if (candidate.writing_language !== undefined && typeof candidate.writing_language !== 'string') throw new Error('Writing language must be text.');
+    if (candidate.target_languages !== undefined && (!Array.isArray(candidate.target_languages) || candidate.target_languages.some(value => typeof value !== 'string'))) throw new Error('Target languages must be a list of text values.');
+    if (candidate.asset_mode !== undefined && !['generate', 'handoff', 'undecided'].includes(candidate.asset_mode)) throw new Error('Asset choice must be generate, handoff or undecided.');
     return candidate;
   }
 
@@ -185,14 +188,34 @@
   }
   function renderHeader() {
     document.title = data.title + ' - Storyboard'; $('story-title').textContent=data.title;
-    const meta=$('project-meta'); meta.replaceChildren();
-    if (data.writing_language) meta.append(el('span','tag','Writing: '+data.writing_language));
-    if (Array.isArray(data.target_languages) && data.target_languages.length) meta.append(el('span','tag','Languages: '+data.target_languages.join(', ')));
-    if (data.open_questions !== undefined) {
-      const box=el('details','project-questions'); const summary=el('summary','','Project-wide open questions'); box.append(summary);
-      const label=el('label','muted','One question per line. Remove a line when it is resolved.'); label.htmlFor='project-questions';
-      const input=el('textarea'); input.id='project-questions'; input.value=(data.open_questions || []).join('\n'); input.addEventListener('input', () => { data.open_questions=input.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); dirty=true; }); box.append(label,input); meta.after(box);
+    const meta=$('project-meta');
+    function refreshMeta() {
+      meta.replaceChildren();
+      if (data.writing_language) meta.append(el('span','tag','Writing: '+data.writing_language));
+      if (Array.isArray(data.target_languages) && data.target_languages.length) meta.append(el('span','tag','Languages: '+data.target_languages.join(', ')));
+      if (data.asset_mode && data.asset_mode !== 'undecided') meta.append(el('span','tag',data.asset_mode === 'generate' ? 'Art: generate here' : 'Art: handoff'));
     }
+    refreshMeta();
+    const box=el('details','project-settings');
+    box.open = !data.writing_language || !Array.isArray(data.target_languages) || !data.target_languages.length || !data.asset_mode || data.asset_mode === 'undecided';
+    box.append(el('summary','','Project settings and open questions'));
+    box.append(el('p','muted','Fill in what you know. These are preferences for discussion; changes do not approve the storyboard or start production.'));
+    function addField(labelText, id, value, handler, multiline = false) {
+      const label=el('label','muted',labelText); label.htmlFor=id;
+      const input=el(multiline ? 'textarea' : 'input'); input.id=id; if (!multiline) input.type='text'; else input.rows=3; input.value=value;
+      input.addEventListener('input', () => { handler(input.value); dirty=true; refreshMeta(); });
+      box.append(label,input);
+    }
+    addField('Writing language', 'project-writing-language', data.writing_language || '', value => { data.writing_language=value.trim(); });
+    addField('Target languages (one per line)', 'project-target-languages', (data.target_languages || []).join('\n'), value => { data.target_languages=value.split(/\r?\n/).map(item=>item.trim()).filter(Boolean); }, true);
+    const modeLabel=el('label','muted','Artwork production'); modeLabel.htmlFor='project-asset-mode';
+    const mode=el('select'); mode.id='project-asset-mode';
+    for (const [value,title] of [['undecided','Decide later'],['generate','Generate using available tools'],['handoff','Prepare prompts for another artist or agent']]) { const option=el('option','',title); option.value=value; mode.append(option); }
+    mode.value=data.asset_mode || 'undecided';
+    mode.addEventListener('change', () => { data.asset_mode=mode.value; dirty=true; refreshMeta(); announce('Artwork preference recorded; production still requires your approval.'); });
+    box.append(modeLabel,mode);
+    addField('Project-wide open questions (one per line)', 'project-questions', (data.open_questions || []).join('\n'), value => { data.open_questions=value.split(/\r?\n/).map(item=>item.trim()).filter(Boolean); }, true);
+    meta.after(box);
   }
   $('search').addEventListener('input', renderTree);
   $('export').addEventListener('click', () => {
@@ -208,7 +231,7 @@
       const incoming=validate(JSON.parse(reader.result));
       if (incoming.title !== data.title && !window.confirm('This review has a different title. Open it anyway?')) return;
       data=incoming; selectedId=null; dirty=false; $('detail').hidden=true; $('empty-detail').hidden=false;
-      const old=document.querySelector('.project-questions'); if (old) old.remove(); renderHeader(); renderTree(); announce('Review opened.');
+      const old=document.querySelector('.project-settings'); if (old) old.remove(); renderHeader(); renderTree(); announce('Review opened.');
     } catch(error) { alert('Could not open review: '+error.message); } finally { event.target.value=''; } }; reader.readAsText(file);
   });
   window.addEventListener('beforeunload', event => { if (dirty) { event.preventDefault(); event.returnValue=''; } });

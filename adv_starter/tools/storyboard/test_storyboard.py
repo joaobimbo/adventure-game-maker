@@ -20,6 +20,12 @@ class StoryboardTests(unittest.TestCase):
         self.assertEqual(module.validate(data), {})
         with self.assertRaises(ValueError): module.plan(data, art_mode='handoff')
 
+    def test_project_asset_preference_validation(self):
+        data = sample(); data['asset_mode'] = 'handoff'
+        module.validate(data)
+        data['asset_mode'] = 'unexpected'
+        with self.assertRaisesRegex(ValueError, 'asset_mode'): module.validate(data)
+
     def test_approval_and_partial_scope(self):
         data = sample(); data['nodes'][1]['status'] = 'proposed'
         with self.assertRaisesRegex(ValueError, 'room-b'): module.plan(data, art_mode='handoff')

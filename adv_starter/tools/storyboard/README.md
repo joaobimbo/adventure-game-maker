@@ -1,5 +1,10 @@
 # Storyboard-first game making
 
+The review page's project settings let the user edit writing and target
+languages, artwork preference and project-wide questions. These choices are
+included in exported JSON and must be reconciled by the agent; they do not
+automatically approve the storyboard or run a production plan.
+
 Keep source attribution and adaptation details in a node's `notes` field.
 The review page saves user feedback separately in `review_notes`; unresolved
 review notes block production planning until incorporated or resolved.

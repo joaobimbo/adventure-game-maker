@@ -10,6 +10,11 @@ The original source is ignored by Git and will not appear in a fresh clone of th
 
 ## 2. Read and storyboard
 
+The storyboard HTML also has project settings for writing and target languages,
+asset preference and open questions. Exported edits are review data; after
+receiving them, validate and reconcile them into the project. When planning,
+pass the user's recorded asset choice explicitly as `--art-mode`.
+
 Create `design/` if it does not exist. Write text and JSON as UTF-8 and
 check that punctuation and non-ASCII names round-trip without corruption.
 
