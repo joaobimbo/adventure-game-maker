@@ -10,6 +10,8 @@ Keep original sources untouched and out of Git. Build and launch changes
 when AGS is available; report actual checks and any limitations.
 
 Lessons from Heart of Darkness:
+- For a single character action, use tools/action-helper/README.md: inspect the exact native event and handler, make the smallest change, compile, and report tests. Expand investigation only for a specific unresolved failure; do not run the room-generation workflow for an existing character action.
+- Implement the room brief's source-grounded Look at responses for meaningful targets, using translatable AGS text and preserving any stated timing or state conditions.
 - Follow tools/room-workflow/README.md. Use the room specification and tools/rooms/Create-Room.ps1 for supported geometry and interactions; review staged output and report anything still requiring integration or testing.
 - Inspect the actual starter and existing scripts first; agree asset paths, dimensions, interactions and file ownership. Consider native rooms, walkable areas, walk-behinds and scaling; visually verify masks and perspective.
 - `Dialog.DisplayOptions(eSayNever)` returns a choice but does not run the dialog script: wire outcomes and retries explicitly and avoid repeating the chosen line. Ensure selection works on the tap without requiring hover.

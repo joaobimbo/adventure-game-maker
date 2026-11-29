@@ -31,7 +31,12 @@ foreach ($suffix in @('.crm','.asc')) { if (Test-Path -LiteralPath (Join-Path $p
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'Output directory already exists; choose a new directory.' }
 $xml = New-Object System.Xml.XmlDocument
 $xml.PreserveWhitespace = $true
+$sourceHash = (Get-FileHash -LiteralPath $gamePath -Algorithm SHA256).Hash
 $xml.Load($gamePath)
+if ((Get-FileHash -LiteralPath $gamePath -Algorithm SHA256).Hash -ne $sourceHash) { throw 'Source Game.agf changed while reading; retry staging.' }
+$guidNodes = $xml.SelectNodes('//GUIDAsString')
+if ($guidNodes.Count -ne 1 -or -not [guid]::TryParse($guidNodes[0].InnerText, [ref]([guid]::Empty))) { throw 'Project must have exactly one valid game GUID.' }
+$gameGuid = $guidNodes[0].InnerText
 $folder = $xml.SelectSingleNode('//Rooms/UnloadedRoomFolder/UnloadedRooms')
 if (-not $folder) { throw 'Cannot locate the main AGS room list.' }
 foreach ($entry in $xml.SelectNodes('//Rooms//UnloadedRoom/Number')) { if ([int]$entry.InnerText -eq $s.number) { throw "Room number $($s.number) is already registered." } }
@@ -134,4 +139,14 @@ try {
   } finally { if ($native) { $native.Shutdown() }; Pop-Location; [Environment]::CurrentDirectory = (Get-Location).Path }
 } finally { $bitmap.Dispose() }
 Remove-Item -LiteralPath (Join-Path $output 'acsprset.spr') -Force
+[ordered]@{
+  version = 1
+  roomNumber = [int]$s.number
+  gameUniqueId = $gameGuid
+  sourceGameSha256 = $sourceHash
+  stagedGameSha256 = (Get-FileHash -LiteralPath (Join-Path $output 'Game.agf') -Algorithm SHA256).Hash
+  roomCrmSha256 = (Get-FileHash -LiteralPath (Join-Path $output ($roomName + '.crm')) -Algorithm SHA256).Hash
+  roomAscSha256 = (Get-FileHash -LiteralPath (Join-Path $output ($roomName + '.asc')) -Algorithm SHA256).Hash
+} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'stage-manifest.json') -Encoding UTF8
+if ((Get-FileHash -LiteralPath $gamePath -Algorithm SHA256).Hash -ne $sourceHash) { throw 'Source Game.agf changed while staging; discard the stage and retry.' }
 Write-Output "Created staged $roomName and updated Game.agf in $output. Original project unchanged; review and integrate as documented."

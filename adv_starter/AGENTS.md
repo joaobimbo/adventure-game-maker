@@ -86,5 +86,15 @@ fit the book's facts and the character's motives. Give the player agency
 over how they reach an established outcome. Bring any proposed departure
 from the source to me for an explicit decision.
 
+Make rooms rich in details from the corresponding passages. When the player
+uses Look at on a person, object, or part of the setting, draw the response
+from relevant descriptions in the book wherever possible, preserving the
+viewpoint, timing, voice, and ambiguity. Select and abridge details for
+playability without revealing information too early. Record each response's
+source reference and distinguish original wording, adapted wording, and
+newly written text. Where the book gives no suitable description, identify
+any invented detail in the design notes. Keep the text translatable and
+review its meaning in each agreed target language.
+
 Before presenting a scene for approval, check it against the source
 passage and the wider arc, including the consequences for later scenes.

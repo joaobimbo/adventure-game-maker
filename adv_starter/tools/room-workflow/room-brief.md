@@ -14,6 +14,7 @@
 - Player goal, established outcome and next scene:
 - Target IDs, labels, approximate bounds and visual cues:
 - For each target: allowed actions, prerequisites, feedback, state changes and recovery:
+- For each meaningful Look at target: source description and citation, player-facing response, wording classification (original/adapted/new), viewpoint and timing, and translation notes:
 - Walkable regions, occlusion, perspective/scaling, exits and spawn points:
 - Dialogue and inventory references; text requiring translation or clue adaptation:
 - Accessibility: tap targets, no hover/drag dependency, fallback feedback:
