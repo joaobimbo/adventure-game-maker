@@ -9,6 +9,7 @@ Use placeholders when approved; do not invent material story details.
 Report asset paths, dimensions, and any unresolved creative decisions.
 
 Lessons from Heart of Darkness:
+- Follow tools/room-workflow/README.md for requested rooms. Agree the room brief and coordinate dimensions, interactive surfaces and delivery with the engineer before producing approved art.
 - Agree dimensions, perspective, character scale, walkable space, occlusion, hotspots and filenames with the engineer before final artwork. Keep interactive props separate where their state can change.
 - Preserve masters, transparency and generation prompts; report provenance, dimensions and limitations. Keep readable text separate. Inspect imported art in the game when permitted.
 """

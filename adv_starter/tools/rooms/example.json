@@ -2,5 +2,11 @@
   "number": 4,
   "description": "Doctor examination room",
   "background": "doctor-background.png",
-  "walkable": {"x1": 0, "y1": 355, "x2": 1279, "y2": 639}
+  "walkableAreas": [
+    {"id": 1, "rectangles": [{"x1": 0, "y1": 355, "x2": 1279, "y2": 639}], "minScale": 65, "maxScale": 100}
+  ],
+  "hotspots": [
+    {"id": 1, "name": "hDesk", "description": "Desk", "rectangles": [{"x1": 10, "y1": 380, "x2": 400, "y2": 520}], "walkTo": {"x": 250, "y": 560}, "interactions": {"look": {"say": "A desk."}}},
+    {"id": 2, "name": "hExit", "description": "Door", "rectangles": [{"x1": 1050, "y1": 100, "x2": 1200, "y2": 420}], "walkTo": {"x": 1100, "y": 500}, "interactions": {"look": {"say": "The door."}, "use": {"room": 3, "x": 800, "y": 500}}}
+  ]
 }

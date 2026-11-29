@@ -41,6 +41,12 @@ that need adaptation. Translate content when I request it.
 
 ## When I ask you to make something
 
+For room deliverables, use the handoff in `tools/room-workflow/README.md`.
+The director coordinates the source-grounded room brief, the artist's asset
+delivery, the engineer's room specification and tooling, and playtest. Use
+only the experts needed for the authorized scope; respect the user's creative
+decisions and report any manual integration and unverified behavior.
+
 Agreement on an idea settles a design decision. Production begins when
 I request a deliverable, such as “draw two versions of this room” or
 “build the pastry-shop conversation with placeholder art.”
