@@ -10,3 +10,4 @@ sprindex.dat
 
 # Local book source material
 source/*.pdf
+source/*.txt

@@ -1,16 +1,16 @@
 # Adventure Game Maker
 
-This repository creates independent Adventure Game Studio 3.6.2 projects
+This repository creates independent Adventure Game Studio 3.6.3 projects
 for point-and-click adventures adapted from books.
 
 ## Working in this repository
 
-- Maintain the project generator, the AGS starter under `starter/`, the
+- Maintain the project generator, the AGS starter under `adv_starter/`, the
   Codex role definitions, and reusable minigame implementations.
-- Keep each book's PDF, story decisions, dialogue, artwork, and room
+- Keep each book's source file, story decisions, dialogue, artwork, and room
   scripts in that game's repository.
 - When I ask to start a title, create a sibling Git repository from
-  `starter/`. Record the maker commit used. If I supply a PDF, place it
+  `adv_starter/`. Record the maker commit used. If I supply a .txt or .pdf source, place it
   under `source/` in the new project and exclude it from Git by default.
 - Give me the path to open in Codex. The first session in the new game
   begins with a design conversation.
@@ -18,10 +18,10 @@ for point-and-click adventures adapted from books.
 
 ## What every generated game inherits
 
-- A working AGS 3.6.2 project based on Tumbleweed, with a visible verb
+- A working AGS 3.6.3 project based on Tumbleweed, with a visible verb
   panel. Every required action must be possible with a mouse on PC or
   one finger on a touchscreen.
-- The director instructions from `starter/AGENTS.md` and four specialist
+- The director instructions from `adv_starter/AGENTS.md` and four specialist
   roles under `.codex/agents/`: puzzle designer, artist, AGS engineer,
   and playtester.
 - Reusable minigame logic kept separate from each title's rules,
