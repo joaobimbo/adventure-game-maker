@@ -10,6 +10,9 @@ The original source is ignored by Git and will not appear in a fresh clone of th
 
 ## 2. Read and storyboard
 
+Create `design/` if it does not exist. Write text and JSON as UTF-8 and
+check that punctuation and non-ASCII names round-trip without corruption.
+
 In the game repository, read the complete book before proposing an adaptation. Tell the user if the source is incomplete or unreadable. Write `design/source-guide.md` for the arc, causality, characters, chronology, knowledge and revelations with chapter/line references or PDF pages. Preserve ambiguity. Draft `design/storyboard.json` as proposed, then validate and render it with `tools/storyboard/storyboard.py`; see that tool's README and example schema. Cover the narrative arc with expandable rooms/scenes and relevant characters, objects, hotspots, player actions, dialogue, source-based descriptions, artwork prompts, puzzles, minigames, transitions, conditions and dependencies. Include puzzle goal, clues, solution, feedback, recovery and consequence, and identify additions. Add links to actual generated art or animation only once it exists. Keep player-facing text free of provenance labels.
 
 Present the local review page and start discussion with one interesting adaptation choice. Record decisions and open questions separately in `design/game.md`, agree writing and target languages, and flag translation-sensitive clues. The review page exports JSON rather than writing directly to the game: import the user's returned review, validate it and consciously incorporate feedback. Editing an approved item makes it proposed again. Never treat saved or exported status alone as a substitute for the user's actual approval.

@@ -44,7 +44,9 @@ class StoryboardTests(unittest.TestCase):
         with self.assertRaises(ValueError): module.validate(data)
         data = sample(); data['nodes'][0]['questions'] = ['Open?']
         with self.assertRaisesRegex(ValueError, 'unresolved'): module.plan(data)
-        data = sample(); data['nodes'][0]['notes'] = 'Please change this.'
+        data = sample(); data['nodes'][0]['notes'] = 'Adapted from the source.'
+        module.plan(data)
+        data['nodes'][0]['review_notes'] = 'Please change this.'
         with self.assertRaisesRegex(ValueError, 'review notes'): module.plan(data)
         data = sample(); data['nodes'][0]['source'] = ''
         with self.assertRaisesRegex(ValueError, 'source'): module.plan(data)

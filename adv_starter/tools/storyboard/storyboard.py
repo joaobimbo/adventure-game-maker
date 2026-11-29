@@ -42,7 +42,7 @@ def validate(data):
             raise ValueError(f'{ident}: title is required')
         if node.get('status') not in STATUSES:
             raise ValueError(f'{ident}: status must be proposed, approved or open')
-        for key in ('source', 'description', 'prompt', 'notes'):
+        for key in ('source', 'description', 'prompt', 'notes', 'review_notes'):
             if not isinstance(node.get(key, ''), str):
                 raise ValueError(f'{ident}: {key} must be text')
         for key in ('questions', 'depends_on'):
@@ -144,7 +144,7 @@ def plan(data, room_id=None):
             issues.append(f"{node['id']}: status {node['status']}")
         if node.get('questions'):
             issues.append(f"{node['id']}: unresolved questions")
-        if node.get('notes', '').strip():
+        if node.get('review_notes', '').strip():
             issues.append(f"{node['id']}: unresolved review notes")
         if node['type'] in ('room', 'scene') and not node.get('source', '').strip():
             issues.append(f"{node['id']}: missing source reference")

@@ -1,5 +1,9 @@
 # Storyboard-first game making
 
+Keep source attribution and adaptation details in a node's `notes` field.
+The review page saves user feedback separately in `review_notes`; unresolved
+review notes block production planning until incorporated or resolved.
+
 The game director reads the complete supplied book and authors `design/storyboard.json`. The script does not infer a story or create a book-specific storyboard by itself. `example.json` is a fictional format demonstration, not content for production. Create a draft with proposed statuses, source references and open questions; keep settled decisions in `design/game.md` and the full source guide in `design/source-guide.md`. For text source navigation, `source-reader.py` lists heuristic headings and retrieves cited line ranges. For PDF sources use the PDF reading workflow and cite pages.
 
 ```powershell

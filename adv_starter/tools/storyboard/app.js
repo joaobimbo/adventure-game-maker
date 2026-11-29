@@ -112,15 +112,15 @@
     $('detail-kind').textContent = node.type || 'Detail';
     $('status').value = ['proposed','approved','open'].includes(node.status) ? node.status : 'proposed';
     $('status').onchange = () => { node.status = $('status').value; dirty = true; updateDots(); announce('Status changed to ' + node.status + '.'); };
-    $('notes').value = node.notes || '';
-    $('notes').oninput = () => { node.notes = $('notes').value; changed(node); };
+    $('notes').value = node.review_notes || '';
+    $('notes').oninput = () => { node.review_notes = $('notes').value; changed(node); };
     const content = $('detail-content'); content.replaceChildren(); fieldId = 0;
     if ((node.children || []).length) {
       const approve = el('button', 'button button-quiet', 'Approve this section and its contents');
       approve.type = 'button';
       approve.addEventListener('click', () => {
         const section = []; const collect = n => { section.push(n); (n.children || []).forEach(collect); }; collect(node);
-        if (section.some(n => (n.questions || []).length || (n.notes || '').trim())) { alert('Resolve open questions and review notes in this section before approving it.'); return; }
+        if (section.some(n => (n.questions || []).length || (n.review_notes || '').trim())) { alert('Resolve open questions and review notes in this section before approving it.'); return; }
         if (!window.confirm('Approve this section and all ' + section.length + ' entries it contains? Dependencies elsewhere are not included.')) return;
         section.forEach(n => { n.status = 'approved'; }); $('status').value = 'approved'; dirty = true; updateDots(); announce('Section approved. Dependencies elsewhere still need review.');
       });
@@ -133,6 +133,7 @@
     for (const [key, title, hint] of [
       ['source', 'Source passage', 'Chapter and line references or PDF pages; distinguish quoted and adapted wording in the design notes.'],
       ['description', 'Description', 'What happens, what the player discovers, or what this item represents.'],
+      ['notes', 'Design notes', 'Source attribution and adaptation details for the maker.'],
       ['prompt', 'Artwork direction', 'Description to give the artist. Keep readable text separate from the image.']
     ]) editable(content, title, hint, node[key], value => { node[key] = value; changed(node); });
 
