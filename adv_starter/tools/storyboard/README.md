@@ -30,3 +30,18 @@ python tools/storyboard/storyboard.py plan --input design/storyboard.json --room
 Ask the user which asset mode to use unless already decided: `generate` means create art using available authorized tools; `handoff` means prepare prompts for an external artist or agent. Each artwork task carries the storyboard prompt and context as an `artist_brief`. The director must complete any missing dimensions, format, visual references, animation layout and delivery requirements before presenting it for use. In handoff mode artwork-dependent integrations wait for returned assets, while independent approved work may proceed.
 
 The plan has a master plan, component tasks, subtasks, roles, dependencies and owned outputs. It does not dispatch agents, create art, alter AGS, or publish. The director checks that approvals reflect the user's actual decisions, delegates independent tasks in parallel when available, sequences shared AGS writes, integrates, builds and playtests. `--room` includes declared dependencies; the entire selected subtree and its dependencies must be approved and its review notes resolved. Structural validation cannot check source fidelity, ownership conflicts beyond its fixed template, artistic quality or gameplay. Update the storyboard with actual asset links and changed decisions during production.
+
+
+## Source and art handoffs
+
+For UTF-8 books, add `source_anchors` (a list of quoted phrases or `start|end` ranges) to nodes, and `origin` (`original`, `adapted`, or `new`) and an optional `anchor` to actions. Run `python tools/storyboard/source-cite.py --source source/book.txt apply --input design/storyboard.json` after incorporating review edits; use `--check` to avoid writing, or `cite "phrase"` to look up a passage. Repeated matches are warnings; review citations and fidelity manually.
+
+Define `art_direction` on the project and an `art` object on each asset node with `kind`, integer `width` and `height`, and optionally `layers`, `delivery`, `frames` and `notes`. Run `python tools/storyboard/art-handoff.py --input design/storyboard.json --output design/art-handoff.md` to prepare prompts, or add `--root ID` to limit scope. `native_sizes` in art direction accepts comma-separated sizes such as `1536x1024, 1024x1536`. Review the crop and prompts before use.
+
+Run `python tools/check-text.py` to flag likely UTF-8 mojibake in design files and translations. Results are heuristics and require human review.
+
+## Living production overview
+
+Keep the JSON and rendered HTML current throughout production, not only during review. Each node may have `production_status` (`not_started`, `in_progress`, `blocked`, or `complete`) and `production_notes` describing actual work, blockers and checks. These fields are separate from design approval (`status`). Updating production progress or file references does not approve or revoke a design.
+
+Use `assets` for art, scripts, specifications, reports and other project files. A placeholder such as `{ "label": "Room background", "kind": "background", "status": "planned", "path": "" }` can have an optional anticipated project-relative path but has no clickable link. Set `status` to `available` and provide the actual safe project-relative path once the file exists. Existing entries without `status` remain available for compatibility. The page does not verify file existence, so check it before marking a file available. Reconcile any exported review before editing JSON; validate and regenerate the HTML after meaningful production changes.

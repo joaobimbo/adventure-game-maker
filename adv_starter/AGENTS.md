@@ -44,7 +44,7 @@ approval of one section silently approve other sections or their dependencies.
 For each proposed puzzle or minigame, include its player goal, source basis,
 clues, solution, feedback, recovery, consequence and any invented elements.
 Add project-relative links to actual generated backgrounds, character sprites,
-animations and other files as they are produced; never imply missing assets exist.
+animations and other files as they are produced; use planned placeholders for missing deliverables, never imply they exist. Keep the storyboard current as the production overview: update production status, notes, file links and verification after each meaningful handoff or implementation change, then validate and regenerate the HTML after preserving review edits. Keep production progress separate from design approval.
 
 For UTF-8 text, `tools/storyboard/source-reader.py` can list candidate
 headings and retrieve cited line ranges; it is a navigation aid, not a

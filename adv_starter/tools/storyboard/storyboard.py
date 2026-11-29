@@ -28,6 +28,9 @@ def validate(data):
         raise ValueError('asset_mode must be generate, handoff or undecided')
     strings(data.get('target_languages', []), 'target_languages')
     strings(data.get('open_questions', []), 'open_questions')
+    direction = data.get('art_direction', {})
+    if not isinstance(direction, dict) or any(not isinstance(v, str) for v in direction.values()):
+        raise ValueError('art_direction must be an object with text values')
     nodes = data.get('nodes')
     if not isinstance(nodes, list):
         raise ValueError('nodes must be a list')
@@ -44,10 +47,12 @@ def validate(data):
             raise ValueError(f'{ident}: title is required')
         if node.get('status') not in STATUSES:
             raise ValueError(f'{ident}: status must be proposed, approved or open')
-        for key in ('source', 'description', 'prompt', 'notes', 'review_notes'):
+        if node.get('production_status', 'not_started') not in ('not_started', 'in_progress', 'blocked', 'complete'):
+            raise ValueError(f'{ident}: invalid production status')
+        for key in ('source', 'description', 'prompt', 'notes', 'review_notes', 'production_notes'):
             if not isinstance(node.get(key, ''), str):
                 raise ValueError(f'{ident}: {key} must be text')
-        for key in ('questions', 'depends_on'):
+        for key in ('questions', 'depends_on', 'source_anchors'):
             strings(node.get(key, []), f'{ident}: {key}')
         assets = node.get('assets', [])
         if not isinstance(assets, list):
@@ -55,18 +60,35 @@ def validate(data):
         for asset in assets:
             if not isinstance(asset, dict) or any(not isinstance(asset.get(k, ''), str) for k in ('label', 'path', 'kind')):
                 raise ValueError(f'{ident}: asset fields must be text')
+            if asset.get('status', 'available') not in ('planned', 'available'):
+                raise ValueError(f'{ident}: asset status must be planned or available')
             path = asset.get('path', '')
+            if not path and asset.get('status') == 'planned':
+                continue
             if not path or path.startswith(('/', '\\')) or ':' in path or '\\' in path or any(p in ('', '.', '..') for p in path.split('/')):
                 raise ValueError(f'{ident}: asset path must be a safe project-relative path')
         puzzle = node.get('puzzle', {})
         if not isinstance(puzzle, dict) or any(not isinstance(puzzle.get(k, ''), str) for k in ('goal', 'clues', 'solution', 'feedback', 'recovery', 'consequence')):
             raise ValueError(f'{ident}: puzzle fields must be text')
+        if 'art' in node:
+            art = node['art']
+            if not isinstance(art, dict) or art.get('kind') not in ('background', 'layer', 'character', 'sheet', 'object', 'inventory', 'closeup'):
+                raise ValueError(f'{ident}: invalid art kind')
+            if any(type(art.get(k)) is not int or not 16 <= art[k] <= 8192 for k in ('width', 'height')):
+                raise ValueError(f'{ident}: art dimensions must be integers from 16 to 8192')
+            strings(art.get('layers', []), f'{ident}: art.layers')
+            if any(not isinstance(art.get(k, ''), str) for k in ('delivery', 'frames', 'notes')):
+                raise ValueError(f'{ident}: art fields must be text')
         actions = node.get('actions', [])
         if not isinstance(actions, list):
             raise ValueError(f'{ident}: actions must be a list')
         for action in actions:
             if not isinstance(action, dict) or any(not isinstance(action.get(k, ''), str) for k in ('verb', 'text', 'outcome')):
                 raise ValueError(f'{ident}: action fields verb, text and outcome must be text')
+            if 'origin' in action and action['origin'] not in ('original', 'adapted', 'new'):
+                raise ValueError(f'{ident}: invalid action origin')
+            if not isinstance(action.get('anchor', ''), str):
+                raise ValueError(f'{ident}: action anchor must be text')
         children = node.get('children', [])
         if not isinstance(children, list):
             raise ValueError(f'{ident}: children must be a list')
@@ -169,6 +191,8 @@ def plan(data, room_id=None, art_mode=None):
             steps = ['Review approved prompt and references', 'Create requested assets in the owned staging folder', 'Record dimensions, masters, prompt, provenance and limitations'] if art_mode == 'generate' else ['Prepare an actionable prompt and asset specifications for the external artist', 'Give the prompt and delivery requirements to the user', 'Wait for returned assets and verify dimensions, provenance and approval']
             add(tid, 'artist' if art_mode == 'generate' else 'director', ('Generate approved artwork: ' if art_mode == 'generate' else 'Prepare external artist handoff: ') + node['title'], [], ['assets/staging/' + node['id'] + '/'], [node['id']], steps)
             tasks[-1]['artist_brief'] = {'asset': node['title'], 'kind': node['type'], 'prompt': node['prompt'], 'description': node.get('description', ''), 'source_reference': node.get('source', ''), 'existing_assets': node.get('assets', []), 'delivery_folder': 'assets/staging/' + node['id'] + '/', 'requirements': 'Keep readable text separate. Confirm dimensions, format, transparency, style references, animation layout and provenance before generating.'}
+            if 'art' in node:
+                tasks[-1]['artist_brief']['art'] = node['art']
             all_art.append(tid)
     covered = set()
     def mark_tree(node):

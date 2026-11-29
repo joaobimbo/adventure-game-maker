@@ -44,3 +44,5 @@ Use `tools/resources/RESOURCE-TOOLING.md` for supported reusable asset operation
 ## 4. Integrate and verify
 
 Build with the game's documented AGS 3.6.3 command, then test from a fresh start through the approved scope. Check source passage and wider arc, interactions and recovery, puzzle clues, translated text and font coverage, menu, inventory, transitions, save/load and replay where relevant. Test physical touch independently when available. Report build identity, observed behavior, defects, and tests not performed; compilation and static checks do not prove playability. Present the result for the user's next decision. Publish only on request.
+
+During production, maintain `design/storyboard.json` as the overview: record planned deliverables as placeholders, link actual project files when produced, and update each affected node?s production status and notes with blockers and verification. Preserve design approval separately. After meaningful changes, validate and regenerate `design/storyboard.html`, first reconciling any outstanding exported review. Do not mark a deliverable available or complete without evidence.

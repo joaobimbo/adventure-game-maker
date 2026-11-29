@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.ttf binary
+*.wfn binary
+*.crm binary
+*.spr binary
+*.pmp binary
+*.pal binary
+*.ico binary

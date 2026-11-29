@@ -1,11 +1,15 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidatePattern('^[a-z0-9]+(-[a-z0-9]+)*$')][string]$Name,
+    [Parameter(Mandatory)][string]$Name,
+    [ValidatePattern('^[a-z0-9]+(-[a-z0-9]+)*$')][string]$Slug,
     [Parameter(Mandatory)][string]$Source,
     [string]$Destination
 )
 $ErrorActionPreference = 'Stop'
 $maker = $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($Name) -or $Name -in '.', '..' -or $Name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { throw 'Name must be a valid folder name.' }
+if (-not $Slug) { $Slug = $Name.ToLowerInvariant() }
+if ($Slug -cnotmatch '^[a-z0-9]+(-[a-z0-9]+)*$') { throw 'Name does not produce a valid slug; supply -Slug using lowercase letters, digits and hyphens.' }
 $sourcePath = (Resolve-Path -LiteralPath $Source).Path
 $extension = [IO.Path]::GetExtension($sourcePath).ToLowerInvariant()
 if ($extension -notin '.txt', '.pdf') { throw 'Source must be a .txt or .pdf file.' }
@@ -18,7 +22,8 @@ if ($destinationPath.StartsWith($maker + [IO.Path]::DirectorySeparatorChar, [Str
 }
 $commit = & git -C $maker rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve maker commit.' }
-$dirty = [bool](& git -C $maker status --porcelain)
+$dirty = [bool](& git -C $maker status --porcelain --untracked-files=no)
+if (-not $dirty) { $dirty = [bool](& git -C $maker ls-files --others --exclude-standard -- adv_starter/) }
 $starter = Join-Path $maker 'adv_starter'
 $required = @('Game.agf', 'acsprset.spr', 'room1.crm', 'verbgui.asc', 'AGENTS.md',
     '.codex/agents/puzzle-designer.toml', '.codex/agents/artist.toml',
@@ -31,7 +36,7 @@ New-Item -ItemType Directory -Path $destinationPath | Out-Null
 $manifest = @()
 foreach ($file in Get-ChildItem -LiteralPath $starter -Recurse -Force -File) {
     $relative = $file.FullName.Substring($starter.Length + 1).Replace('\', '/')
-    if ($relative -match '(^|/)(Compiled|_Debug|\.git)(/|$)' -or
+    if ($relative -match '(^|/)(Compiled|_Debug|__pycache__|\.git)(/|$)' -or
         $file.Name -match '(\.agf\.(user|bak)$|^_OpenInEditor\.lock$|^sprindex\.dat$)') { continue }
     $target = Join-Path $destinationPath $relative
     New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
@@ -52,16 +57,25 @@ sprindex.dat
 .ags-property-backups/
 .character-wiring-backups/
 .sprite-backups/
+__pycache__/
+*.pyc
+/design/source-excerpts.json
 /source/*
 !/source/README.md
 '@ | Set-Content -LiteralPath (Join-Path $destinationPath '.gitignore') -Encoding utf8
 New-Item -ItemType Directory -Path (Join-Path $destinationPath 'source') | Out-Null
-$sourceRelative = "source/$Name$extension"
+$sourceName = [IO.Path]::GetFileName($sourcePath)
+$sourceRelative = "source/$sourceName"
 Copy-Item -LiteralPath $sourcePath -Destination (Join-Path $destinationPath $sourceRelative)
-"# Source`n`nThe original book is stored locally as $Name$extension and excluded from Git.`nPreserve its bytes. After cloning, restore the same original at the path in maker-origin.json and verify its SHA-256 before source-dependent work. If it is missing or mismatched, obtain the same edition from the user. Read the complete source before drafting the review storyboard; see AGENTS.md and tools/storyboard/." |
+"# Source
+
+The original book is stored locally as $sourceName and excluded from Git.
+Preserve its bytes. After cloning, restore the same original at the path in maker-origin.json and verify its SHA-256 before source-dependent work. If it is missing or mismatched, obtain the same edition from the user. Read the complete source before drafting the review storyboard; see AGENTS.md and tools/storyboard/." |
     Set-Content -LiteralPath (Join-Path $destinationPath 'source/README.md') -Encoding utf8
 [ordered]@{
     name = $Name
+    slug = $Slug
+    sourceOriginalName = $sourceName
     makerCommit = $commit.Trim()
     makerWorkingTreeDirty = $dirty
     generatorSha256 = (Get-FileHash -LiteralPath $PSCommandPath).Hash

@@ -146,23 +146,29 @@
         editable(content, title, 'Describe the proposed puzzle clearly for review.', node.puzzle[key], value => { node.puzzle[key] = value; changed(node); });
       }
     }
-    const assets = el('section', 'field'); assets.append(el('h3', '', 'Generated files'), el('p', '', 'Project-relative paths for backgrounds, sprites, animations and other deliverables. Links are relative to the storyboard in the design folder.'));
+    const production = el('section', 'field'); production.append(el('h3', '', 'Production progress'), el('p', '', 'Track implementation separately from design approval.'));
+    const progress = el('select'); progress.setAttribute('aria-label', 'Production status');
+    for (const [value, title] of [['not_started','Not started'],['in_progress','In progress'],['blocked','Blocked'],['complete','Complete']]) { const option=el('option','',title); option.value=value; progress.append(option); }
+    progress.value=node.production_status || 'not_started'; progress.addEventListener('change', () => { node.production_status=progress.value; dirty=true; }); production.append(progress); content.append(production);
+    editable(content, 'Production notes', 'Record actual progress, blockers and checks.', node.production_notes, value => { node.production_notes=value; dirty=true; });
+    const assets = el('section', 'field'); assets.append(el('h3', '', 'Production files'), el('p', '', 'Add planned placeholders and link files once they exist. Paths are project-relative.'));
     const assetList = el('div'); assets.append(assetList);
     function safeAssetPath(path) { return typeof path === 'string' && path && !path.includes('\\') && !path.includes(':') && !path.startsWith('/') && path.split('/').every(part => part && part !== '.' && part !== '..'); }
     function renderAssets() {
       assetList.replaceChildren();
       (node.assets || []).forEach((asset, i) => {
         const card = el('div', 'action-card'); const label = el('label', '', 'File label'); const name = el('input'); name.value = asset.label || ''; label.append(name);
-        name.addEventListener('input', () => { asset.label = name.value; changed(node); });
+        name.addEventListener('input', () => { asset.label = name.value; dirty=true; });
+        const stateLabel = el('label', '', 'Availability'); const state = el('select'); for (const [value,title] of [['planned','Planned'],['available','Available']]) { const option=el('option','',title); option.value=value; state.append(option); } state.value=asset.status || 'available'; stateLabel.append(state);
         const pathLabel = el('label', '', 'Project-relative path'); const path = el('input'); path.value = asset.path || ''; pathLabel.append(path);
         const link = el('a', 'link-button', 'Open file'); link.target = '_blank'; link.rel = 'noopener';
-        const updateLink = () => { if (safeAssetPath(asset.path)) { link.href = '../' + asset.path.split('/').map(encodeURIComponent).join('/'); link.hidden = false; } else { link.removeAttribute('href'); link.hidden = true; } };
-        path.addEventListener('input', () => { asset.path = path.value; changed(node); updateLink(); }); updateLink();
-        const remove = el('button','link-button remove','Remove file'); remove.type = 'button'; remove.addEventListener('click', () => { node.assets.splice(i,1); changed(node); renderAssets(); });
-        card.append(label, pathLabel, link, remove); assetList.append(card);
+        const updateLink = () => { if ((asset.status || 'available') === 'available' && safeAssetPath(asset.path)) { link.href = '../' + asset.path.split('/').map(encodeURIComponent).join('/'); link.hidden = false; } else { link.removeAttribute('href'); link.hidden = true; } };
+        path.addEventListener('input', () => { asset.path = path.value; dirty=true; updateLink(); }); state.addEventListener('change', () => { asset.status=state.value; dirty=true; updateLink(); }); updateLink();
+        const remove = el('button','link-button remove','Remove file'); remove.type = 'button'; remove.addEventListener('click', () => { node.assets.splice(i,1); dirty=true; renderAssets(); });
+        card.append(label, stateLabel, pathLabel, link, remove); assetList.append(card);
       });
     }
-    const addAsset = el('button', 'link-button', '+ Add file'); addAsset.type = 'button'; addAsset.addEventListener('click', () => { if (!node.assets) node.assets = []; node.assets.push({label:'', path:'', kind:''}); changed(node); renderAssets(); });
+    const addAsset = el('button', 'link-button', '+ Add file'); addAsset.type = 'button'; addAsset.addEventListener('click', () => { if (!node.assets) node.assets = []; node.assets.push({label:'', path:'', kind:'', status:'planned'}); dirty=true; renderAssets(); });
     assets.append(addAsset); content.append(assets); renderAssets();
 
     const actions = el('section', 'field'); actions.append(el('h3', '', 'Actions and responses'), el('p', '', 'What the player does, what appears, and what happens next.'));
@@ -175,6 +181,8 @@
           const wrap = el('div'); const label = el('label', '', title); const input = el('input'); input.type='text'; input.value=action[key] || ''; input.id='action-'+i+'-'+key; label.htmlFor=input.id;
           input.addEventListener('input', () => { action[key]=input.value; changed(node); }); wrap.append(label,input); grid.append(wrap);
         }
+        if (action.origin) card.append(el('span', 'tag', action.origin));
+        if (action.anchor) card.append(el('p', 'muted', 'Source anchor: ' + action.anchor));
         card.append(grid); const label=el('label', '', 'Player-facing text'); label.htmlFor='action-'+i+'-text'; const text=el('textarea'); text.id=label.htmlFor; text.rows=3; text.value=action.text || ''; text.addEventListener('input', () => { action.text=text.value; changed(node); });
         const remove=el('button','link-button remove','Remove action'); remove.type='button'; remove.addEventListener('click', () => { node.actions.splice(i,1); changed(node); renderActions(); }); card.append(label,text,remove); actionList.append(card);
       });
@@ -208,6 +216,9 @@
     }
     addField('Writing language', 'project-writing-language', data.writing_language || '', value => { data.writing_language=value.trim(); });
     addField('Target languages (one per line)', 'project-target-languages', (data.target_languages || []).join('\n'), value => { data.target_languages=value.split(/\r?\n/).map(item=>item.trim()).filter(Boolean); }, true);
+    for (const key of ['style','palette','lighting','camera','figures','avoid','reference_note','native_sizes']) {
+      addField('Art direction: ' + key.replace('_', ' '), 'art-direction-' + key, (data.art_direction || {})[key] || '', value => { if (!data.art_direction) data.art_direction={}; if (value.trim()) data.art_direction[key]=value; else delete data.art_direction[key]; }, true);
+    }
     const modeLabel=el('label','muted','Artwork production'); modeLabel.htmlFor='project-asset-mode';
     const mode=el('select'); mode.id='project-asset-mode';
     for (const [value,title] of [['undecided','Decide later'],['generate','Generate using available tools'],['handoff','Prepare prompts for another artist or agent']]) { const option=el('option','',title); option.value=value; mode.append(option); }
