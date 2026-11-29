@@ -43,6 +43,14 @@ for point-and-click adventures adapted from books.
   When text is part of a puzzle, check that the clue works in each language.
   
 
+## Navigation and knowledge
+
+Keep `adv_starter/tools/ags-nav/` and its curated AGS knowledge base current.
+For a bounded task, use the relevant focused locator or knowledge entry;
+build a project index only when relationship lookup will help. Treat call
+links as heuristics, check source and native bindings, and do not treat an
+index, compile or static audit as proof of gameplay.
+
 ## Verifying changes
 
 After changing the generator or starter, generate a disposable project

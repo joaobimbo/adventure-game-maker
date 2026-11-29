@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "title": "AGS 3.6.3 and Tumbleweed quick reference",
+  "notice": "A navigation aid, not proof of current project state. Inspect the named resource and its direct dependencies; verify generated findings against the project. No book text is included.",
+  "topics": [
+    {
+      "id": "character-action",
+      "aliases": ["character", "talk", "look", "use", "pickup", "anyclick", "event"],
+      "facts": ["Character definitions and interaction bindings are in Game.agf; the binding specifies a script module and handler.", "AGS 3.6.3 character event indices: 0 Look, 1 Interact, 2 Talk, 3 UseInv, 4 AnyClick, 5 PickUp, 6 Mode8, 7 Mode9. Indices vary by resource type; do not reuse these for hotspots or objects.", "Tumbleweed shared AnyClick handlers can branch on Verbs.UsedAction(...). Preserve other verbs, state gates, and selected inventory behavior."],
+      "locate": ["Find the character by script name, inspect its registered event and handler, then inspect only its direct dependencies.", "Use tools/action-helper/Inspect-CharacterAction.ps1 for a read-only initial lookup if present."],
+      "verify": ["Check event binding, character clickability/visibility, room and prerequisites; compile and test the requested action with mouse and one-finger touch where possible."],
+      "limitations": ["A handler declaration alone does not establish registration or that the action is reachable. The inspection helper labels the verb but does not prove the action exists."]
+    },
+    {
+      "id": "dialogue-line",
+      "aliases": ["dialogue", "dialog", "line", "speech", "narration", "choice", "option"],
+      "facts": ["Native dialogue topics and options are in Game.agf; spoken or narration text may instead be in a room or global script.", "Dialog.Start runs the topic script. Dialog.DisplayOptions(eSayNever) returns the chosen option; caller code must handle its outcome and any spoken choice."],
+      "locate": ["Locate the exact line or named dialog topic; inspect its caller only when needed to understand branching or text ownership."],
+      "verify": ["Preserve option IDs, state and voice; keep player-facing text translatable. Check the relevant choice and retry paths, translated text and longer labels where applicable."],
+      "limitations": ["A line search may match translations, comments or an unused copy. The dialogue generator produces manual integration material, not a fully imported conversation."]
+    },
+    {
+      "id": "hotspot-action",
+      "aliases": ["hotspot", "lookat", "look at", "mask", "target"],
+      "facts": ["An existing room's native hotspots, masks and event bindings are stored in its binary roomN.crm; linked code is commonly in roomN.asc.", "Event indices depend on resource type; inspect the AGS Editor or installed native schema."],
+      "locate": ["Open the named room and hotspot, find its event binding, then read the corresponding room script handler and direct calls."],
+      "verify": ["Preserve other masks and actions; check target alignment, state, source-grounded translatable response and mouse/touch input."],
+      "limitations": ["A script name alone does not prove an event is bound. The new-room generator is not a safe replacement for an already edited room."]
+    },
+    {
+      "id": "object-baseline",
+      "aliases": ["object", "baseline", "walk behind", "occlusion", "visibility", "prop"],
+      "facts": ["Object properties and event bindings belong to the native room; handlers commonly live in roomN.asc.", "Runtime code such as room_Load or repeatedly_execute may override editor properties such as baseline or visibility."],
+      "locate": ["Inspect the named object's room properties, event handlers and any direct runtime assignments before editing the effective owner."],
+      "verify": ["Check the object in motion against walk-behinds and character scaling; verify affected interactions and state."],
+      "limitations": ["Static inspection cannot confirm visual layering or touch accuracy."]
+    },
+    {
+      "id": "room-transition",
+      "aliases": ["room", "transition", "exit", "entry", "changeroom", "walkable"],
+      "facts": ["Game.agf registers rooms; roomN.crm stores native geometry and resources; roomN.asc normally holds room handlers.", "Transitions may be conditional and may occur in room, global or dialogue code."],
+      "locate": ["Inspect the specific exit event or ChangeRoom call and the destination's entry handling, using the actual project resource names."],
+      "verify": ["Check state gates, destination, spawn coordinates, walkable area, return paths and save/load when affected."],
+      "limitations": ["Room registration does not prove the room can be reached. Do not infer walkable coordinates from artwork without review."]
+    },
+    {
+      "id": "room-integration",
+      "aliases": ["new room", "staged room", "integrate", "manifest", "overwrite"],
+      "facts": ["Create-Room.ps1 stages a new room and manifest. Integrate-Room.ps1 checks identity, hashes and collisions, backs up the project and merges the room registration.", "Close AGS before integration. Regenerate a stale stage or review the current project and use the documented hash override."],
+      "locate": ["Read tools/rooms/README.md and the room's brief for the current contract."],
+      "verify": ["Run the documented resource audit and compile, then verify masks, events, transitions and actual play with mouse/touch where possible."],
+      "limitations": ["Never replace live Game.agf with a stale staged copy. Structural integration does not prove character/dialog dependencies, event dispatch, puzzle states or runtime playability."]
+    },
+    {
+      "id": "inventory",
+      "aliases": ["inventory", "item", "give", "use item"],
+      "facts": ["Inspect the named native InventoryItem and its event handlers, plus the directly involved object or character handler and state."],
+      "locate": ["Locate the exact item script name and registered handler; inspect target checks and inventory state."],
+      "verify": ["Check item selection, possession, target, wrong-item feedback, translatable name and one-finger use."],
+      "limitations": ["Do not assume character, inventory and object event indices have the same meaning."]
+    },
+    {
+      "id": "translation",
+      "aliases": ["translation", "language", "font", "localization", "text"],
+      "facts": ["All player-facing text must be available to AGS translations, including verbs, names, menus, dialogue and hints. Preserve source meaning and separate readable lettering from artwork."],
+      "locate": ["Find the text's actual owner and the project's translation sources; use the agreed writing and target languages."],
+      "verify": ["Check glyph coverage, long labels, dialogue layout and clue meaning in each agreed target language when translations exist."],
+      "limitations": ["Do not create or claim translations without the user's request. Source attribution belongs in design notes, not player-facing text."]
+    },
+    {
+      "id": "build-test",
+      "aliases": ["compile", "build", "playtest", "audit", "touch"],
+      "facts": ["Use the project's documented AGS 3.6.3 build command. A compile validates only what the compiler checks; it is not a gameplay test.", "The static resource audit identifies registrations and candidate issues but does not prove behavior or completeness."],
+      "locate": ["Read the project build instructions and check the current worktree and user restrictions."],
+      "verify": ["Report observed behavior separately from static inference; test the requested action, relevant existing path, mouse and physical touch where available."],
+      "limitations": ["Do not claim runtime, translation, save/load, or touch verification without actually performing it."]
+    },
+    {
+      "id": "source-fidelity",
+      "aliases": ["book", "source", "look description", "provenance", "story"],
+      "facts": ["The complete supplied work and source guide ground adaptation decisions. Preserve narrative sequence, character knowledge, ambiguity and ending.", "Meaningful Look at responses should draw from relevant source descriptions where available; distinguish original, adapted and new wording in design notes."],
+      "locate": ["Use the source guide to find the relevant chapter/line range or PDF pages, then inspect the passage and consequences."],
+      "verify": ["Check viewpoint, timing, meaning and translation implications. Ask the user to decide material departures."],
+      "limitations": ["A knowledge index does not replace reading the source or establish that an inference is faithful."]
+    }
+  ]
+}

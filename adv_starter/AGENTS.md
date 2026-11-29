@@ -48,6 +48,9 @@ expected behavior, relevant source and affected files. Do not invoke the
 full room-production workflow, commission art, or add unrelated changes.
 The expert's practical recipes and character event slots are in
 `tools/action-helper/FAST-EDITS.md`.
+For focused navigation use `tools/ags-nav/README.md`; prefer a direct
+locator for a known target and use the optional index when relationship
+lookup is useful. Verify heuristic links and native event bindings.
 
 For room deliverables, use the handoff in `tools/room-workflow/README.md`.
 The director coordinates the source-grounded room brief, the artist's asset
