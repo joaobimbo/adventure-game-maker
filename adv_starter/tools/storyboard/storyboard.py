@@ -151,7 +151,7 @@ def render(data, output, template_dir, force=False):
     write_new(output, result, force)
 
 
-def plan(data, room_id=None, art_mode=None):
+def plan(data, room_id=None, art_mode=None, scope=None):
     if art_mode not in ('generate', 'handoff'):
         raise ValueError('Choose the user-approved asset mode: generate or handoff')
     by_id = validate(data)
@@ -163,6 +163,11 @@ def plan(data, room_id=None, art_mode=None):
         if room_id not in by_id or by_id[room_id]['type'] != 'room':
             raise ValueError(f'No room with id {room_id}')
         roots = [by_id[room_id]]
+    elif scope:
+        missing = [ident for ident in scope if ident not in by_id]
+        if missing:
+            raise ValueError('Unknown --scope node: ' + ', '.join(missing))
+        roots = [by_id[ident] for ident in scope]
     else:
         roots = data['nodes']
     selected = {}
@@ -190,7 +195,18 @@ def plan(data, room_id=None, art_mode=None):
             issues.append(f"{node['id']}: missing source reference")
     if issues:
         raise ValueError('Production blocked: ' + '; '.join(issues))
-    rooms = [n for n in selected.values() if n['type'] == 'room']
+    # A minigame or scene placed directly in a section (not inside a room) is
+    # its own production unit, like a room, rather than part of the first room.
+    parents = {}
+    def note_parents(node):
+        for child in node.get('children', []):
+            parents[child['id']] = node
+            note_parents(child)
+    for node in data['nodes']:
+        note_parents(node)
+    containers = ('story', 'act', 'chapter', 'section')
+    rooms = [n for n in selected.values() if n['type'] == 'room' or (
+        n['type'] in ('minigame', 'scene') and n['id'] in parents and parents[n['id']]['type'] in containers)]
     if not rooms:
         raise ValueError('Select at least one approved room for a production plan')
     tasks, room_plans = [], []
@@ -237,7 +253,7 @@ def plan(data, room_id=None, art_mode=None):
         add('source-' + ident, 'story-expert', 'Check source and continuity: ' + room['title'], [], ['design/reviews/' + ident + '.md'], descendants, ['Check cited passages and wider arc', 'Verify character knowledge, sequence and ambiguity', 'Report source fidelity or approval-blocking issues'])
         add('interaction-' + ident, 'puzzle-designer', 'Specify approved interactions: ' + room['title'], ['source-' + ident], ['design/production/' + ident + '.md'], descendants, ['Describe actions, prerequisites and feedback', 'Specify state changes and recovery', 'Check touch access, language and source fidelity'])
         room_art = ['art-' + node_id for node_id in descendants if 'art-' + node_id in all_art]
-        dependencies = ['source-' + ident, 'interaction-' + ident] + (all_art if previous is None else room_art)
+        dependencies = ['source-' + ident, 'interaction-' + ident] + room_art  # each unit waits only for its own art
         if previous:
             dependencies.append(previous)
         task_id = 'integrate-' + ident
@@ -248,7 +264,7 @@ def plan(data, room_id=None, art_mode=None):
     for room in rooms:
         add('test-' + room['id'], 'playtester', 'Check room in an isolated test copy: ' + room['title'], ['build'], ['test reports/' + room['id'] + '.md'], [room['id']], ['Check progression, state and recovery', 'Check mouse, touch and translations when available', 'Report observed results and untested behavior'])
     canonical = json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-    return {'version': 1, 'title': data['title'], 'scope': room_id or 'all rooms', 'asset_mode': art_mode, 'storyboard_sha256': hashlib.sha256(canonical).hexdigest(),
+    return {'version': 1, 'title': data['title'], 'scope': room_id or (', '.join(scope) if scope else 'all rooms'), 'asset_mode': art_mode, 'storyboard_sha256': hashlib.sha256(canonical).hexdigest(),
             'approval': 'Only nodes explicitly marked approved and without unresolved questions are planned; review actual user approval before dispatch.',
             'coordination': 'Parallel tasks use distinct staging paths. AGS integrations are serialized because project resources are shared. Declare shared resource dependencies in the storyboard. A plan does not execute or publish work.',
             'masterplan': {'rooms': room_plans, 'shared_art_tasks': [task for task in all_art if not any(task in component.get('task_ids', []) for room in room_plans for component in room['components'])], 'build_task': 'build'}, 'tasks': tasks}
@@ -267,6 +283,7 @@ def main():
             p.add_argument('--template-dir', type=Path, default=Path(__file__).resolve().parent)
         if command == 'plan':
             p.add_argument('--room', help='plan only one approved room and its declared dependencies')
+            p.add_argument('--scope', action='append', help='plan only these approved sections (any node id, repeatable) and their dependencies')
             p.add_argument('--art-mode', required=True, choices=('generate', 'handoff'), help='generate here or prepare prompts for an external artist, as chosen by the user')
     args = parser.parse_args()
     try:
@@ -278,7 +295,7 @@ def main():
             render(data, args.output, args.template_dir, args.force)
             print(f'Wrote {args.output}. Draft content and approvals must be reviewed by the user.')
         else:
-            result = plan(data, args.room, args.art_mode)
+            result = plan(data, args.room, args.art_mode, args.scope)
             write_new(args.output, json.dumps(result, indent=2, ensure_ascii=False) + '\n', args.force)
             print(f"Wrote {args.output}: {len(result['tasks'])} tasks. No agents were dispatched.")
         return 0

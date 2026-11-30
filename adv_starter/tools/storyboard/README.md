@@ -55,3 +55,12 @@ Run `python tools/check-text.py` to flag likely UTF-8 mojibake in design files a
 Keep the JSON and rendered HTML current throughout production, not only during review. Each node may have `production_status` (`not_started`, `in_progress`, `blocked`, or `complete`) and `production_notes` describing actual work, blockers and checks. These fields are separate from design approval (`status`). Updating production progress or file references does not approve or revoke a design.
 
 Use `assets` for art, scripts, specifications, reports and other project files. A placeholder such as `{ "label": "Room background", "kind": "background", "status": "planned", "path": "" }` can have an optional anticipated project-relative path but has no clickable link. Set `status` to `available` and provide the actual safe project-relative path once the file exists. Existing entries without `status` remain available for compatibility. The page does not verify file existence, so check it before marking a file available. Reconcile any exported review before editing JSON; validate and regenerate the HTML after meaningful production changes.
+
+## Production overview
+
+`production.py` keeps the storyboard's living production overview current, separately from design
+approval: `placeholders` adds planned placeholder files for art nodes and the spec/AGS room for each
+room; `link` marks a file available (or upgrades a planned placeholder); `status` sets a node's
+production status and note; `check` reports linked files that are missing and counts by status. The
+review page shows production marks in the outline and a production summary. Validate and render the
+page after updates.
