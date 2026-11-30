@@ -83,6 +83,11 @@ Integrate and test the resulting work; report what actually ran. Approval of
 the design authorizes production only to the scope I approved. Do not treat
 unresolved material departures as approved. Publishing still requires a request.
 
+Plan how the player follows the story between scenes from the storyboard on:
+interludes at changes of place, a vignette for each big step (a chapter, a
+revelation), nobody popping in or out, and the art those need. See
+`docs/READER-CONTINUITY.md`; record each title's choices in `design/game.md`.
+
 For authorized resource production, consult `tools/resources/RESOURCE-TOOLING.md`
 and use its applicable structured tools for rooms, characters, objects,
 inventory, dialogue and art handoffs. Scene-specific story and puzzle logic
