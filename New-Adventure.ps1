@@ -54,6 +54,8 @@ sprindex.dat
 .character-backups/
 .room-object-backups/
 .room-property-backups/
+.room-backups/
+.scale-backups/
 .ags-property-backups/
 .character-wiring-backups/
 .sprite-backups/
