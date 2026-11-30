@@ -77,3 +77,36 @@ Write these into every art handoff:
   points; look for oversized furniture, figures on figures, perspective that fights the painting.
 - Read the transitions in order, as a player would, from the first room to the last: is every
   change of place announced?
+
+## 8. Spoken lines: no speech tags
+
+On screen the speaker is visible and the line appears by them, so the book's attributions ("he
+said", "grunted the uncle", "she said, brightly") only get in the way. Drop them. Where a tag also
+carries something the player cannot see (an action, a look, a tone), keep that part as narration
+("he said, looking away" → "He looked away.") and mark it adapted. `tools/storyboard/check-game-text.py`
+reports tags left in narration.
+
+## 9. Scenes in danger
+
+An attack, a storm, a fire or a collapse must feel urgent, not read like a list of text boxes:
+the screen trembles and jolts, things fly, smoke drifts, light flashes, and everything stops dead
+when the danger ends (the silence after is part of the effect). The `SceneFX` module does this in
+code, under the narration, with an intensity that follows the passage. Who the danger comes from
+must be visible or clearly shown (projectiles from one side, a vignette of the attackers), and the
+people in it need animations of their own (a frightened helmsman, a man firing) in the art plan.
+
+## 10. What the starter provides
+
+| Need | Use |
+|---|---|
+| Narration band, aim line, hotspot marks (Tab/H or a GUI button) | `Storytelling`: `Narrate`, `SetAim`, `ShowHotspots` |
+| Interlude between places, pause on arrival | `Storytelling`: `Interlude(text)` before `ChangeRoom`; the arrival pause is automatic |
+| Vignettes, close-ups, figures passing | `Storytelling`: `FadeInCloseup`/`FadeOutCloseup`, `FadeInRoomImage`/`MoveRoomImage` |
+| Lighting steps, a scene that changes in place | `Storytelling`: `SetDarkness`, `BeginCrossfade`/`FinishCrossfade` |
+| The player as an unseen narrator (a frame story, a close-up room) | `Storytelling`: `SetNarratorMode`, `Refuse` |
+| A journey told in stops | `JourneyMap` (`Journey_Clear` when it ends) |
+| Seeing gradually in the dark | `RevealStages` |
+| A scene in danger | `SceneFX` |
+| Testing a late scene without replaying | `PlaytestJump` (debug builds only) |
+| Placeholder rooms, figures and icons from the room spec | `tools/art/placeholder.py` |
+| Every shipped line checked against the book; speech tags | `tools/storyboard/check-game-text.py` |

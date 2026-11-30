@@ -8428,6 +8428,126 @@ stop
                   </Script>
                 </ScriptAndHeader_Script>
               </ScriptAndHeader>
+              <ScriptAndHeader>
+                <ScriptAndHeader_Header>
+                  <Script>
+                    <FileName>Storytelling.ash</FileName>
+                    <Name>Storytelling</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>189433137</Key>
+                    <IsHeader>True</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Header>
+                <ScriptAndHeader_Script>
+                  <Script>
+                    <FileName>Storytelling.asc</FileName>
+                    <Name>Storytelling</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>189433137</Key>
+                    <IsHeader>False</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Script>
+              </ScriptAndHeader>
+              <ScriptAndHeader>
+                <ScriptAndHeader_Header>
+                  <Script>
+                    <FileName>RevealStages.ash</FileName>
+                    <Name>RevealStages</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>193876997</Key>
+                    <IsHeader>True</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Header>
+                <ScriptAndHeader_Script>
+                  <Script>
+                    <FileName>RevealStages.asc</FileName>
+                    <Name>RevealStages</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>193876997</Key>
+                    <IsHeader>False</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Script>
+              </ScriptAndHeader>
+              <ScriptAndHeader>
+                <ScriptAndHeader_Header>
+                  <Script>
+                    <FileName>JourneyMap.ash</FileName>
+                    <Name>JourneyMap</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>584288779</Key>
+                    <IsHeader>True</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Header>
+                <ScriptAndHeader_Script>
+                  <Script>
+                    <FileName>JourneyMap.asc</FileName>
+                    <Name>JourneyMap</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>584288779</Key>
+                    <IsHeader>False</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Script>
+              </ScriptAndHeader>
+              <ScriptAndHeader>
+                <ScriptAndHeader_Header>
+                  <Script>
+                    <FileName>SceneFX.ash</FileName>
+                    <Name>SceneFX</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>1116418988</Key>
+                    <IsHeader>True</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Header>
+                <ScriptAndHeader_Script>
+                  <Script>
+                    <FileName>SceneFX.asc</FileName>
+                    <Name>SceneFX</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>1116418988</Key>
+                    <IsHeader>False</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Script>
+              </ScriptAndHeader>
+              <ScriptAndHeader>
+                <ScriptAndHeader_Header>
+                  <Script>
+                    <FileName>PlaytestJump.ash</FileName>
+                    <Name>PlaytestJump</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>1066707388</Key>
+                    <IsHeader>True</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Header>
+                <ScriptAndHeader_Script>
+                  <Script>
+                    <FileName>PlaytestJump.asc</FileName>
+                    <Name>PlaytestJump</Name>
+                    <Description />
+                    <Author />
+                    <Version />
+                    <Key>1066707388</Key>
+                    <IsHeader>False</IsHeader>
+                  </Script>
+                </ScriptAndHeader_Script>
+              </ScriptAndHeader>
             </ScriptAndHeaders>
           </ScriptFolder>
         </SubFolders>
