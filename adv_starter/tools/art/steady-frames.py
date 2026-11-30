@@ -14,7 +14,10 @@ from the frame. Everything else is the reference's own pixels, so only the movin
 Frames must share one canvas (fit them together with fit-set.py first, or use game sprites as
 exported by tools/ags/sprites.py export). --threshold is the colour difference (sum of RGB, after
 matching) that counts as movement; raise it if too much is kept, lower it if a moving part is
-cut. The output's "moving share" says how much of the figure came from the frame.
+cut. The output's "moving share" says how much of the canvas came from the frame: if it is
+large for a small gesture, the frames are misregistered; add --align 3. Fine texture repainted
+by the generator can also pass the default threshold; raise it (140-180) for such sets, but a
+blink at game size is only a pixel or two, so check that it survives.
 """
 import argparse
 import importlib.util
@@ -56,10 +59,29 @@ def moving_mask(ref, frame, threshold=90, grow=5):
     return changed.filter(ImageFilter.GaussianBlur(1.5))
 
 
-def steady(ref, frame, threshold=90, grow=5, match=True):
+def best_offset(ref, frame, radius):
+    """The shift (dx, dy) within +-radius that best lays the frame over the reference's figure."""
+    mask = ref.getchannel('A').point(lambda v: 255 if v >= 128 else 0)
+    best = (None, 0, 0)
+    for dy in range(-radius, radius + 1):
+        for dx in range(-radius, radius + 1):
+            moved = ImageChops.offset(frame, dx, dy).convert('L')
+            diff = ImageChops.difference(ref.convert('L'), moved)
+            hist = diff.histogram(mask)
+            n = sum(hist) or 1
+            err = sum(i * c for i, c in enumerate(hist)) / n
+            if best[0] is None or err < best[0]:
+                best = (err, dx, dy)
+    return best[1], best[2]
+
+
+def steady(ref, frame, threshold=90, grow=5, match=True, align=0):
     if ref.size != frame.size:
         raise SystemExit(f'frames must share one canvas: {ref.size} vs {frame.size}')
     ref, frame = clean(ref), clean(frame)
+    if align:
+        dx, dy = best_offset(ref, frame, align)
+        frame = ImageChops.offset(frame, dx, dy)
     if match:
         frame = clean(_colour_match().match(frame, ref))
     mask = moving_mask(ref, frame, threshold, grow)
@@ -79,11 +101,13 @@ def main():
     p.add_argument('--threshold', type=int, default=90)
     p.add_argument('--grow', type=int, default=5)
     p.add_argument('--no-match', action='store_true', help='skip the colour match before comparing')
+    p.add_argument('--align', type=int, default=0, metavar='PX',
+                   help='first shift each frame by up to PX pixels to sit exactly on the reference (frames fitted separately are often 1-3 px off, which makes everything count as movement)')
     a = p.parse_args()
     ref = artlib.load(a.reference)
     a.output_dir.mkdir(parents=True, exist_ok=True)
     for f in a.input:
-        out, share = steady(ref, artlib.load(f), a.threshold, a.grow, not a.no_match)
+        out, share = steady(ref, artlib.load(f), a.threshold, a.grow, not a.no_match, a.align)
         out.save(a.output_dir / f.name)
         print(f'{f.name}: moving share {share:.1%} of the canvas kept from the frame; the rest is the reference.')
 

@@ -116,6 +116,16 @@ class SteadyFrames(unittest.TestCase):
                 self.assertFalse(p[3] and p[:3] == (255, 0, 255))
 
 
+    def test_align_removes_a_small_misregistration(self):
+        ref = figure(colour=(120, 80, 60))
+        ImageDraw.Draw(ref).rectangle((60, 40, 140, 100), fill=(160, 120, 100, 255))
+        shifted = Image.new('RGBA', ref.size, (0, 0, 0, 0))
+        shifted.paste(ref, (2, 1))
+        _, loose = tool('steady-frames').steady(ref, shifted)
+        _, aligned = tool('steady-frames').steady(ref, shifted, align=3)
+        self.assertLess(aligned, loose / 5)
+
+
 class RoomPreview(unittest.TestCase):
     def test_scale_follows_the_walkable_area(self):
         rp = tool('room-preview')
