@@ -11,3 +11,9 @@ sprindex.dat
 # Local book source material
 source/*.pdf
 source/*.txt
+
+# Backups written by the Python AGS tools; Python caches
+.agf-backups/
+.sprite-backups/
+__pycache__/
+*.pyc

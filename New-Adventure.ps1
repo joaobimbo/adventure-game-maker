@@ -57,6 +57,7 @@ sprindex.dat
 .ags-property-backups/
 .character-wiring-backups/
 .sprite-backups/
+.agf-backups/
 __pycache__/
 *.pyc
 /design/source-excerpts.json

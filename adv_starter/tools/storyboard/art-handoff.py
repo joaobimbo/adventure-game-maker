@@ -25,7 +25,7 @@ from pathlib import Path
 KIND_RULES = {
     'background': 'A clean room background with no characters in it. Leave the walkable floor readable and unobstructed. Paint movable or state-changing props as separate layers, not into the background.',
     'layer': 'A single foreground or state layer on a fully transparent background, painted to sit exactly over the matching background at the same canvas size and perspective.',
-    'character': 'A full-length character on a fully transparent background, neutral pose, whole figure visible with margin, consistent proportions for animation. No cast shadow on the canvas.',
+    'character': 'A full-length character on a fully transparent background, neutral pose, whole figure visible with margin, consistent proportions for animation. No cast shadow on the canvas. State which way the figure faces relative to the room it stands in (a helmsman at a wheel faces the way the boat goes, which may be away from the viewer), every visible detail the book gives (scars, ornaments, clothing), and each prop the character uses: painted in the figure and also alone, so it can stay behind when the character moves.',
     'sheet': 'A sprite sheet on a fully transparent background laid out as an exact grid; every cell the same size, the figure centred on the same baseline in every cell.',
     'object': 'An isolated prop on a fully transparent background, lit to match its room, with a clean silhouette and margin.',
     'inventory': 'A small inventory icon on a fully transparent background, readable at small size, strong silhouette, lit from the upper left.',
@@ -155,6 +155,10 @@ def main():
                 '- Exact canvas size; resize or crop only with the director, never stretch.',
                 '- No lettering, numbers or watermarks; transparent background where required.',
                 '- Perspective, horizon and light direction match the room background it belongs to.',
+                '- Scale rule: a standing figure is the stated height at the front of the floor; furniture and props in proportion (a chair seat at knee height).',
+                '- Figures face the way the scene needs (see each request), and show every visible detail the book gives.',
+                '- Every frame of one action comes from one sitting, same figure, same light; walk sheets: four frames walking right, same foot line, clear space between figures.',
+                '- Check the delivery with `tools/art/check-delivery.py` (missing files, noisy transparency) and the content against the book by eye.',
                 '- Walkable floor and every hotspot from the storyboard remain visible and tappable.',
                 '- Record the prompt actually used, tool/model, date and any edits next to the file (`*.provenance.json`).', '']
         out += sections
