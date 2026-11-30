@@ -9,6 +9,7 @@ from pathlib import Path
 
 NODE_ID = re.compile(r'^[a-z][a-z0-9_-]{0,79}$')
 STATUSES = {'proposed', 'approved', 'open'}
+SOUND_KINDS = ('music', 'sting', 'ambience', 'effect')
 TYPES = {'story', 'act', 'chapter', 'section', 'scene', 'room', 'background', 'character', 'hotspot', 'object', 'inventory', 'dialogue', 'puzzle', 'minigame', 'transition', 'note'}
 
 
@@ -31,6 +32,9 @@ def validate(data):
     direction = data.get('art_direction', {})
     if not isinstance(direction, dict) or any(not isinstance(v, str) for v in direction.values()):
         raise ValueError('art_direction must be an object with text values')
+    sound_direction = data.get('sound_direction', {})
+    if not isinstance(sound_direction, dict) or any(not isinstance(v, str) for v in sound_direction.values()):
+        raise ValueError('sound_direction must be an object with text values')
     nodes = data.get('nodes')
     if not isinstance(nodes, list):
         raise ValueError('nodes must be a list')
@@ -79,6 +83,16 @@ def validate(data):
             strings(art.get('layers', []), f'{ident}: art.layers')
             if any(not isinstance(art.get(k, ''), str) for k in ('delivery', 'frames', 'notes')):
                 raise ValueError(f'{ident}: art fields must be text')
+        if 'sound' in node:
+            sound = node['sound']
+            if not isinstance(sound, dict) or sound.get('kind') not in SOUND_KINDS:
+                raise ValueError(f'{ident}: sound.kind must be one of ' + ', '.join(SOUND_KINDS))
+            if any(not isinstance(sound.get(k, ''), str) for k in ('file', 'plays', 'prompt', 'length', 'notes')):
+                raise ValueError(f'{ident}: sound fields must be text')
+            if not isinstance(sound.get('loop', False), bool):
+                raise ValueError(f'{ident}: sound.loop must be true or false')
+            if sound.get('file') and not re.fullmatch(r'[a-z0-9][a-z0-9-]*', sound['file']):
+                raise ValueError(f'{ident}: sound.file is a name without extension, lowercase letters, digits and hyphens')
         actions = node.get('actions', [])
         if not isinstance(actions, list):
             raise ValueError(f'{ident}: actions must be a list')

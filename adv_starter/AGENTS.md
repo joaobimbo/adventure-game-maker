@@ -83,6 +83,12 @@ Integrate and test the resulting work; report what actually ran. Approval of
 the design authorizes production only to the scope I approved. Do not treat
 unresolved material departures as approved. Publishing still requires a request.
 
+Propose the sound with the storyboard, like the art: a `sound_direction` drawn from the
+book (what it sounds like, its silences, era-true instruments, what to avoid) and a
+`sound` cue on the nodes where the book names a sound or a part of the journey needs
+music, each citing its passage. Sound before music; silence is a cue. Prepare the
+request with `tools/storyboard/audio-handoff.py` once the sound is approved.
+
 Plan how the player follows the story between scenes from the storyboard on:
 interludes at changes of place, a vignette for each big step (a chapter, a
 revelation), nobody popping in or out, and the art those need. See

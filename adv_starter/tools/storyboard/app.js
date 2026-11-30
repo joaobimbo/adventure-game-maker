@@ -64,7 +64,7 @@
     });
   }
   function allText(node) {
-    return [node.title, node.type, node.source, node.description, node.prompt, node.notes, ...(node.questions || []), ...(node.actions || []).flatMap(a => [a.verb, a.text, a.outcome])].filter(Boolean).join(' ').toLowerCase();
+    return [node.title, node.type, node.source, node.description, node.prompt, node.notes, node.sound && node.sound.prompt, node.sound && node.sound.file, ...(node.questions || []), ...(node.actions || []).flatMap(a => [a.verb, a.text, a.outcome])].filter(Boolean).join(' ').toLowerCase();
   }
   function hasMatch(node, query) {
     return !query || allText(node).includes(query) || (node.children || []).some(child => hasMatch(child, query));
@@ -146,6 +146,30 @@
         editable(content, title, 'Describe the proposed puzzle clearly for review.', node.puzzle[key], value => { node.puzzle[key] = value; changed(node); });
       }
     }
+    const soundBox = el('section', 'field'); soundBox.append(el('h3', '', 'Sound cue'), el('p', '', 'Music, a sting, ambience or an effect for this entry, tied to its passage (see Source passage).'));
+    function renderSound() {
+      soundBox.querySelectorAll('.sound-body').forEach(n => n.remove());
+      const body = el('div', 'sound-body');
+      if (!node.sound) {
+        const add = el('button', '', 'Add a sound cue'); add.type = 'button';
+        add.addEventListener('click', () => { node.sound = {kind: 'effect', file: '', plays: '', prompt: ''}; changed(node); renderSound(); });
+        body.append(add); soundBox.append(body); return;
+      }
+      const kindLabel = el('label', '', 'Kind'); const kind = el('select');
+      for (const [value, title] of [['music','Music (a looping piece)'],['sting','Sting (a few seconds, ends in silence)'],['ambience','Ambience (a room loop)'],['effect','Effect (on a line or action)']]) { const o = el('option', '', title); o.value = value; kind.append(o); }
+      kind.value = node.sound.kind || 'effect'; kind.addEventListener('change', () => { node.sound.kind = kind.value; changed(node); }); kindLabel.append(kind); body.append(kindLabel);
+      for (const [key, title] of [['file','File name (no extension, e.g. sfx-steam-whistle)'],['plays','Where and when it plays'],['length','Length'],['prompt','Prompt for the generator'],['notes','Notes']]) {
+        const label = el('label', '', title); const input = el(key === 'prompt' || key === 'notes' ? 'textarea' : 'input'); input.value = node.sound[key] || '';
+        input.addEventListener('input', () => { if (input.value.trim()) node.sound[key] = input.value; else delete node.sound[key]; changed(node); }); label.append(input); body.append(label);
+      }
+      const loopLabel = el('label', '', 'Loops seamlessly '); const loop = el('input'); loop.type = 'checkbox'; loop.checked = !!node.sound.loop;
+      loop.addEventListener('change', () => { node.sound.loop = loop.checked; changed(node); }); loopLabel.append(loop); body.append(loopLabel);
+      const remove = el('button', '', 'Remove the sound cue'); remove.type = 'button';
+      remove.addEventListener('click', () => { delete node.sound; changed(node); renderSound(); }); body.append(remove);
+      soundBox.append(body);
+    }
+    renderSound(); content.append(soundBox);
+
     const production = el('section', 'field'); production.append(el('h3', '', 'Production progress'), el('p', '', 'Track implementation separately from design approval.'));
     const progress = el('select'); progress.setAttribute('aria-label', 'Production status');
     for (const [value, title] of [['not_started','Not started'],['in_progress','In progress'],['blocked','Blocked'],['complete','Complete']]) { const option=el('option','',title); option.value=value; progress.append(option); }
@@ -218,6 +242,9 @@
     addField('Target languages (one per line)', 'project-target-languages', (data.target_languages || []).join('\n'), value => { data.target_languages=value.split(/\r?\n/).map(item=>item.trim()).filter(Boolean); }, true);
     for (const key of ['style','palette','lighting','camera','figures','avoid','reference_note','native_sizes']) {
       addField('Art direction: ' + key.replace('_', ' '), 'art-direction-' + key, (data.art_direction || {})[key] || '', value => { if (!data.art_direction) data.art_direction={}; if (value.trim()) data.art_direction[key]=value; else delete data.art_direction[key]; }, true);
+    }
+    for (const [key, hint] of [['idea','what the sound is about, from the book'],['instruments','era and instruments'],['avoid','clichés and anachronisms to avoid'],['silence','where silence is the cue'],['motifs','themes that return (a frame story, a place)'],['format','file format and size budget']]) {
+      addField('Sound direction: ' + key + ' (' + hint + ')', 'sound-direction-' + key, (data.sound_direction || {})[key] || '', value => { if (!data.sound_direction) data.sound_direction={}; if (value.trim()) data.sound_direction[key]=value; else delete data.sound_direction[key]; }, true);
     }
     const modeLabel=el('label','muted','Artwork production'); modeLabel.htmlFor='project-asset-mode';
     const mode=el('select'); mode.id='project-asset-mode';
