@@ -93,6 +93,29 @@ class ColourMatch(unittest.TestCase):
         self.assertEqual(out.getchannel('A').tobytes(), off.getchannel('A').tobytes())
 
 
+class SteadyFrames(unittest.TestCase):
+    def test_only_the_moving_part_comes_from_the_frame(self):
+        ref = figure(colour=(120, 80, 60))
+        ImageDraw.Draw(ref).rectangle((60, 40, 140, 100), fill=(160, 120, 100, 255))   # some texture (a head)
+        frame = figure(colour=(126, 84, 63))                      # repainted a little lighter everywhere
+        ImageDraw.Draw(frame).rectangle((60, 40, 140, 100), fill=(166, 124, 103, 255))
+        ImageDraw.Draw(frame).rectangle((60, 200, 100, 240), fill=(240, 220, 200, 255))   # the hand moved
+        out, share = tool('steady-frames').steady(ref, frame)
+        self.assertEqual(out.getpixel((120, 320)), ref.getpixel((120, 320)))   # body: the reference's pixels
+        self.assertGreater(out.getpixel((80, 220))[0] - ref.getpixel((80, 220))[0], 40)   # the moved hand is kept
+        self.assertLess(share, 0.1)
+
+    def test_no_key_colour_leaks_where_the_frame_is_transparent(self):
+        ref = figure()
+        frame = Image.new('RGBA', ref.size, (255, 0, 255, 0))      # magenta key, transparent
+        frame.paste(figure(box=(60, 40, 120, 380)), (0, 0))
+        out, _ = tool('steady-frames').steady(ref, frame)
+        for x in range(ref.width):
+            for y in range(0, ref.height, 7):
+                p = out.getpixel((x, y))
+                self.assertFalse(p[3] and p[:3] == (255, 0, 255))
+
+
 class RoomPreview(unittest.TestCase):
     def test_scale_follows_the_walkable_area(self):
         rp = tool('room-preview')

@@ -10,6 +10,7 @@ via `tools/scale/fit-art.py`). Import the results with `tools/ags/sprites.py`.
 | `fit-set.py` | Frames that belong together (stand/talk, knit a/b, any animation): one crop and one scale for the whole set, so the figure cannot shake between frames. Fitting them one by one is the usual cause of a character trembling while talking. |
 | `talk-frame.py` | A "mouth slightly open" image came back regenerated or with a noisy background: keeps the standing figure and its alpha, takes only the head from the talk image. |
 | `walk-sheet.py` | A walk sheet (four frames walking right): frames scaled to the standing sprite's height, on its foot line, mirrored for walking left; prints how to build the view with the standing sprite as frame 0. `--alpha-cut` cleans a sheet without real transparency. |
+| `steady-frames.py` | Two frames that alternate (knitting, a beckoning finger, a blink) flicker because the generator repainted the whole figure: rebuilds each frame from the reference, keeping only the region that really moves. Fixed the knitting and beckoning flicker in a real production. |
 | `colour-match.py` | Frames from different painting sessions flicker when they alternate: matches colour and light to a reference frame. |
 | `room-preview.py` | Before playing a room: the painting with a grid, walkable areas, hotspots and walk-to points from the room spec, and figures at the room's scaling. Catches oversized furniture, figures on figures and perspective that fights the painting. |
 
