@@ -38,6 +38,16 @@ For UTF-8 books, add `source_anchors` (a list of quoted phrases or `start|end` r
 
 Define `art_direction` on the project and an `art` object on each asset node with `kind`, integer `width` and `height`, and optionally `layers`, `delivery`, `frames` and `notes`. Run `python tools/storyboard/art-handoff.py --input design/storyboard.json --output design/art-handoff.md` to prepare prompts, or add `--root ID` to limit scope. `native_sizes` in art direction accepts comma-separated sizes such as `1536x1024, 1024x1536`. Review the crop and prompts before use.
 
+Sound works the same way. Define `sound_direction` on the project (text fields `idea`, `instruments`,
+`avoid`, `silence`, `motifs`, `format`; editable on the review page) and a `sound` object on any node that
+has a cue: `kind` (`music`, `sting`, `ambience` or `effect`), `file` (a name without extension such as
+`sfx-steam-whistle`), `plays` (where and when), `length`, `loop` (true/false), `prompt` and `notes`. The
+node's `source` is the passage the cue comes from: every sound should cite the book, as the text and the
+art do. Run `python tools/storyboard/audio-handoff.py --input design/storyboard.json --output
+design/audio-handoff.md` to prepare the request for music and sound generators; it lists cues without a
+source passage or prompt as warnings. Deliveries go to `design/generated-audio/` (keep it out of Git); the
+game uses small Ogg Vorbis files (about 7 MB for two parts of a long book).
+
 Run `python tools/check-text.py` to flag likely UTF-8 mojibake in design files and translations. Results are heuristics and require human review.
 
 ## Living production overview
@@ -45,3 +55,12 @@ Run `python tools/check-text.py` to flag likely UTF-8 mojibake in design files a
 Keep the JSON and rendered HTML current throughout production, not only during review. Each node may have `production_status` (`not_started`, `in_progress`, `blocked`, or `complete`) and `production_notes` describing actual work, blockers and checks. These fields are separate from design approval (`status`). Updating production progress or file references does not approve or revoke a design.
 
 Use `assets` for art, scripts, specifications, reports and other project files. A placeholder such as `{ "label": "Room background", "kind": "background", "status": "planned", "path": "" }` can have an optional anticipated project-relative path but has no clickable link. Set `status` to `available` and provide the actual safe project-relative path once the file exists. Existing entries without `status` remain available for compatibility. The page does not verify file existence, so check it before marking a file available. Reconcile any exported review before editing JSON; validate and regenerate the HTML after meaningful production changes.
+
+## Production overview
+
+`production.py` keeps the storyboard's living production overview current, separately from design
+approval: `placeholders` adds planned placeholder files for art nodes and the spec/AGS room for each
+room; `link` marks a file available (or upgrades a planned placeholder); `status` sets a node's
+production status and note; `check` reports linked files that are missing and counts by status. The
+review page shows production marks in the outline and a production summary. Validate and render the
+page after updates.

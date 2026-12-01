@@ -63,6 +63,8 @@ sprindex.dat
 __pycache__/
 *.pyc
 /design/source-excerpts.json
+/design/generated-art/
+/design/generated-audio/
 /source/*
 !/source/README.md
 '@ | Set-Content -LiteralPath (Join-Path $destinationPath '.gitignore') -Encoding utf8
